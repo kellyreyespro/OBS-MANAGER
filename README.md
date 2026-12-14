@@ -6,11 +6,11 @@ División de Ingeniería · Canal de Panamá.
 ## Abrir o descargar el manual
 
 - **[Abrir la página de inicio y descargas](https://kellyreyespro.github.io/OBS-MANAGER/)**
-- **[Descargar la guía completa en PDF](https://kellyreyespro.github.io/OBS-MANAGER/guia/Manual_OBS_Completo.pdf)**: incluye un enlace y un código QR al manual HTML.
-- **[Descargar el paquete completo (ZIP)](https://kellyreyespro.github.io/OBS-MANAGER/descargas/Manual_OBS_Completo.zip)**: HTML, imágenes y recursos, guía PDF y Word.
+- **[Descargar el PDF de la edición anterior](https://kellyreyespro.github.io/OBS-MANAGER/guia/Manual_OBS_Completo.pdf)**: incluye un enlace y un código QR al manual HTML.
+- **[Descargar el HTML actualizado (ZIP)](https://github.com/kellyreyespro/OBS-MANAGER/archive/refs/heads/main.zip)**: HTML, imágenes y recursos.
 - **[Consultar el manual interactivo](https://kellyreyespro.github.io/OBS-MANAGER/manual/)**
 
-Para consultar el paquete sin conexión, **extraiga todos los archivos del ZIP** y abra `INICIO.html` o `manual/index.html`. Los enlaces externos y el QR necesitan internet.
+Para consultar el paquete sin conexión, **extraiga todos los archivos del ZIP** y abra `manual/index.html`. Los enlaces externos y el QR necesitan internet.
 
 ## Contenido
 
@@ -18,13 +18,13 @@ Para consultar el paquete sin conexión, **extraiga todos los archivos del ZIP**
 |---|---|
 | [`manual/`](manual/) | Manual interactivo: abra `manual/index.html` |
 | [`manual/imagenes/`](manual/imagenes/) | Capturas de la guía, ordenadas por tema |
-| [`guia/`](guia/) | Guía v2.2.3 en [PDF con enlace al HTML](guia/Manual_OBS_Completo.pdf) y [Word](guia/Guia_OBS_AutomationManager.docx) |
+| [`guia/`](guia/) | Edición anterior en [PDF](guia/Manual_OBS_Completo.pdf) y [Word](guia/Guia_OBS_AutomationManager_v2.2.3_Mejorada.docx) |
 
 ## Cómo verlo
 
 - **En línea:** https://kellyreyespro.github.io/OBS-MANAGER/manual/
 - **En su computadora:** pulse **Code → Download ZIP**, descomprima el archivo y abra `manual/index.html` con doble clic. Funciona sin internet y no requiere instalación.
-- **Guía para leer o imprimir:** [PDF público](https://kellyreyespro.github.io/OBS-MANAGER/guia/Manual_OBS_Completo.pdf), con acceso al HTML desde la portada.
+- **Guía para leer o imprimir:** [PDF público de la edición anterior](https://kellyreyespro.github.io/OBS-MANAGER/guia/Manual_OBS_Completo.pdf), con acceso al HTML desde la portada.
 
 ## Actualizar las descargas
 
