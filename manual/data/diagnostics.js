@@ -83,13 +83,16 @@ OBSM.diagTrees = [
     id: 'video-no-aparece', categoria: 'contenido', titulo: 'El video no aparece o queda en negro', foto: 'man.editor_video',
     sintomas: ['video negro', 'no aparece el video', 'video no se ve'],
     nodos: {
-      inicio: { q: 'En OBS Studio, ¿la escena del video está en Programa?', op: [{ t: 'Sí', go: 'ruta' }, { t: 'No / Modo Estudio activo', go: 'programa' }] },
-      programa: { tipo: 'accion', txt: 'Seleccione la escena en Escenas y, en Modo Estudio, pulse Transición para llevarla de Vista previa a Programa.', go: 'ruta' },
-      ruta: { q: '¿El archivo sigue en la ruta indicada y se puede abrir desde el equipo de OBS?', op: [{ t: 'Sí', go: 'version' }, { t: 'No', go: 'buscar' }] },
-      buscar: { tipo: 'accion', txt: 'Edite la escena en la Biblioteca y use Buscar para seleccionar de nuevo el archivo.', go: 'version' },
-      version: { q: '¿Manager es la versión 2.2.1 o posterior?', op: [{ t: 'Sí', go: 'ok' }, { t: 'No', go: 'actualizar' }] },
-      actualizar: { tipo: 'accion', txt: 'Desde la 2.2.1 Manager inicia y detiene las fuentes multimedia al rotar para evitar videos en negro. Planifique la actualización (capítulo 6.6).', go: 'ok' },
-      ok: { tipo: 'ok', txt: 'Compruebe el video en el televisor. Si sigue en negro, revise Logs y escale.' }
+      inicio: { tipo: 'accion', txt: 'En OBS Studio, seleccione la escena del video en Escenas. Con Modo Estudio activo, pulse Transición y mire Programa. Luego abra Manager → Producción, seleccione el canal y pulse Transmitir si la salida está apagada. Pulse Play si la lista está detenida.', go: 'donde' },
+      donde: { q: '¿Dónde sigue faltando el video?', op: [{ t: 'En OBS Studio', go: 'ruta' }, { t: 'Solo en la cajilla o el televisor', go: 'cajilla' }, { t: 'Solo al entrar el video en la rotación', go: 'rotacion' }, { t: 'Ya se ve', go: 'ok' }] },
+      ruta: { q: '¿La Fuente multimedia está visible y el archivo abre en el equipo que ejecuta OBS?', op: [{ t: 'Sí', go: 'reproducir' }, { t: 'No / no lo sé', go: 'buscar' }] },
+      buscar: { tipo: 'accion', txt: 'En Fuentes, active el icono del ojo y confirme que otra fuente no tape el video. Compruebe la ruta en el equipo de OBS. Si el archivo se movió, vuelva a elegirlo en Manager → Biblioteca de Escenas y guarde.', go: 'reproducir' },
+      reproducir: { tipo: 'accion', txt: 'Reinicie la reproducción. Compruebe Reiniciar al entrar y el bucle si corresponde. Si sigue negro, pruebe un MP4 conocido en la misma escena. Si la decodificación por hardware está habilitada en la Fuente multimedia, pruebe temporalmente sin ella y restaure el ajuste si no mejora.', go: 'resultado' },
+      rotacion: { tipo: 'accion', txt: 'Confirme que la escena está en la lista y que el canal sigue transmitiendo. Manager 2.2.1 corrigió un problema con fuentes multimedia inactivas al rotar. En equipos con Autopilot, confirme la versión del script y revise los registros del rotador.', go: 'resultado' },
+      cajilla: { tipo: 'escalar', txt: 'Con imagen en OBS y salida activa en Manager, revise que la dirección y el puerto de TV Player coincidan con el canal. Pruebe el mismo canal en VLC desde un equipo conectado a la red autorizada. Si en VLC se ve, revise TV Player, Ethernet y la entrada HDMI de la cajilla. Si tampoco se ve en VLC, consulte con Redes.' },
+      resultado: { q: '¿Se recuperó el video?', op: [{ t: 'Sí', go: 'ok' }, { t: 'No', go: 'logs' }] },
+      logs: { tipo: 'escalar', txt: 'Anote hora, canal, escena y formato del video. Revise Logs de Manager y Ayuda → Archivos de registro en OBS Studio. Adjunte el error exacto a soporte y oculte datos de acceso.' },
+      ok: { tipo: 'ok', txt: 'Confirme imagen y audio en el televisor y que el video vuelva a reproducirse en la siguiente vuelta de la lista.' }
     }
   },
   {
@@ -140,3 +143,4 @@ OBSM.diagPending = [
   ['OBS Studio en otro equipo: paquete de Source Record', 'instalacion'],
   ['Sesión desconocida en las sesiones conectadas de WebSocket', 'conexion']
 ];
+

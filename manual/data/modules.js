@@ -43,7 +43,7 @@ OBSM.defects = [
     causas: ['El equipo emisor supera su capacidad de codificación', 'Bitrate alto para la red o la cajilla', 'Pérdida de paquetes en la red', 'Tamaño de paquete (pkt_size) distinto al acordado'] },
   { id: 'video-negro', t: 'El video se ve en negro', alias: 'video negro no aparece el video pantalla negra video', cat: 'Imagen', sev: 2, foto: 'man.editor_video', diag: 'video-no-aparece',
     desc: 'Las imágenes se ven pero la escena de video queda en negro.',
-    causas: ['La escena no está en Programa (Modo Estudio sin transición)', 'Fuente multimedia sin reiniciar al rotar (corregido desde la 2.2.1)', 'Archivo movido o ruta no accesible desde el equipo de OBS'] },
+    causas: ['La escena quedó en Vista previa o el canal está sin transmitir', 'La fuente está oculta, detenida o el archivo ya no está disponible en el equipo de OBS', 'Si pasa solo al rotar, revise el estado de la lista, Manager y Autopilot'] },
   { id: 'encuadre', t: 'Imagen recortada o descentrada', alias: 'cortada recortada descentrada bordes zoom', cat: 'Imagen', sev: 1, foto: 'man.biblioteca',
     desc: 'Los bordes del afiche no se ven o la imagen está desplazada.',
     causas: ['Imagen con proporción distinta de 16:9', 'Zoom o Pan distintos de los valores de partida', 'Televisor con sobrebarrido (overscan) activado'] },
@@ -136,3 +136,4 @@ OBSM.tutorials = {
     { t: 'Verifique imagen y audio', foto: 'man.inicio', txt: 'Confirme que la imagen y el audio coinciden con la vista previa del canal en Manager.' }
   ] }
 };
+

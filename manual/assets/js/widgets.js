@@ -213,7 +213,8 @@
 
   /* ================= Enlaces oficiales ================= */
   W.videoMini = function (v) {
-    return '<div class="vid-mini"><a class="vthumb link-thumb" href="' + esc(v.url) + '" target="_blank" rel="noopener" title="Abrir (requiere internet)"><span class="play">' + ic(v.icon || 'link') + '</span></a>' +
+    const photo = v.foto && H.P(v.foto);
+    return '<div class="vid-mini"><a class="vthumb link-thumb" href="' + esc(v.url) + '" target="_blank" rel="noopener" aria-label="' + esc(v.t) + '">' + (photo ? '<img src="' + esc(H.photoSrc(photo)) + '" alt="" loading="lazy">' : '<span class="play">' + ic(v.icon || 'link') + '</span>') + '</a>' +
       '<div class="vm-txt"><b>' + esc(v.t) + '</b><span class="small muted">' + esc(v.tipo) + ' · ' + esc(v.sitio) + '</span><button class="btn sm" data-qr="' + esc(v.id) + '">' + ic('qr', 'sm') + 'Abrir en el teléfono (QR)</button></div></div>';
   };
   let keyHandler = null;
@@ -566,3 +567,4 @@
     draw();
   };
 })();
+

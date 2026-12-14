@@ -156,7 +156,7 @@ OBSM.chapters = [
       { id: '11.4', t: 'Duración y programación', items: ['Duración (seg) de cada escena [oficial]', 'Días activos y, si hace falta, Solo entre horas [oficial]', 'La columna Programación muestra «Siempre» o los días (por ejemplo, L-V) [oficial]'] },
       { id: '11.5', t: 'Ajustes de la imagen', items: ['Diseñar a 1920 × 1080 px, en proporción 16:9 [oficial]', 'Mantener títulos y elementos importantes alejados del borde [oficial]', 'Partir de Zoom 100 % y centrar con Pan X (horizontal) y Pan Y (vertical) [oficial]', 'Ajuste en vivo: seleccionar la escena y mover los controles; Reset para volver [oficial]', 'Revisar el encuadre en el televisor [oficial]'] },
       { id: '11.6', t: 'Editar, eliminar y ordenar', items: ['Editar Seleccionada y Eliminar Seleccionada [oficial]', 'Flechas para cambiar el orden en la biblioteca [oficial]', 'Botón de actualización para releer las escenas de OBS [oficial]'] },
-      { id: '11.7', t: 'Si el video no aparece', items: ['En OBS Studio, seleccionar la escena del video en Escenas [oficial]', 'En Modo Estudio, pulsar Transición para llevarla de Vista previa a Programa [oficial]', 'Desde la 2.2.1, Manager inicia y detiene las fuentes multimedia al rotar para evitar videos en negro [oficial]', 'La salida del canal se activa con Transmitir en Producción [oficial]'] }
+      { id: '11.7', t: 'Si el video no aparece', items: ['En OBS Studio, seleccione la escena del video. Con Modo Estudio activo, pulse Transición para verla en Programa.', 'En Manager → Producción, pulse Transmitir si la salida del canal está apagada. Use Play si la lista está detenida.', 'Si la escena sigue negra en OBS, revise visibilidad, ruta y reproducción de la Fuente multimedia en el equipo emisor.', 'Si la imagen se ve en OBS, compruebe el canal en VLC y la dirección de TV Player. Si falla solo al rotar, revise la versión de Manager y de Autopilot.'] }
     ]
   },
   {
@@ -251,3 +251,4 @@ OBSM.chapters = [
     ]
   }
 ];
+

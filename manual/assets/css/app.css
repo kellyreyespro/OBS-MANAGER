@@ -986,7 +986,8 @@ body.lb-open { overflow: hidden; }
 .viewer-stage.fit .ph-frame img { object-fit: fill; background: #fff; }
 .viewer-stage.fit { border-radius: 12px; }
 /* Tarjetas de enlaces oficiales (sin miniatura de video). */
-.vthumb.link-thumb { background: linear-gradient(135deg, #0B4F8C 0%, #0A3560 60%, #22303F 100%); }
+.vthumb.link-thumb { background: #e9eef2; overflow: hidden; }
+.vthumb.link-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; position: absolute; inset: 0; }
 .vthumb.link-thumb .play { width: 64px; height: 64px; background: rgba(255,255,255,.14); }
 .vthumb.link-thumb .play .i { width: 30px; height: 30px; }
 .vid-mini .vthumb.link-thumb { aspect-ratio: 16 / 10; }
@@ -999,3 +1000,4 @@ table.t td.mono, code.mono { font-family: var(--mono); font-size: .86rem; }
 .legend .status-dot { margin-right: 4px; }
 .home-status.grid.c3 { margin-top: 22px; }
 @media (max-width: 920px) { .home-status.grid.c3 { grid-template-columns: 1fr; } }
+

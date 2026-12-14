@@ -82,7 +82,7 @@
   // Documentos de la Fase 1 y guía mejorada. La copia publicada (_herramientas/exportar_github.py) cambia estas rutas;
   // sin DOCS_ROOT no se muestran los enlaces a los documentos de planificación.
   H.DOCS_ROOT = '';
-  H.GUIA_WORD = '../guia/Guia_OBS_AutomationManager_v2.2.3_Mejorada.docx';
+  H.GUIA_WORD = '../guia/Guia_OBS_AutomationManager.docx';
   H.GUIA_PDF = '../guia/Manual_OBS_Completo.pdf';
   H.PAQUETE_ZIP = location.protocol === 'file:' ? 'https://kellyreyespro.github.io/OBS-MANAGER/descargas/Manual_OBS_Completo.zip' : '../descargas/Manual_OBS_Completo.zip';
   H.PUBLICO = true;
@@ -486,3 +486,4 @@
   }
   document.addEventListener('DOMContentLoaded', init);
 })();
+

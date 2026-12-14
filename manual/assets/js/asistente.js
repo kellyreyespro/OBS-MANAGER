@@ -146,7 +146,10 @@
       if (sc) con.push({ c, sc: sc + (c.fuerte ? 5 : 0) });
     });
     con.sort((a, b) => b.sc - a.sc);
-    const top = con.slice(0, 3);
+    const pideVideo = /\b(video|mp4|fuente multimedia|escena|transmitir)\b/.test(txt) && /\b(negr[oa]|no se ve|no aparece|no sale|no carga|sin imagen|no reproduce)\b/.test(txt);
+    const esReceptor = /\b(cajilla|cajita|televisor|tele|tv player|hdmi|decodificador)\b/.test(txt) && !/\b(en obs|obs studio)\b/.test(txt);
+    if (pideVideo && !esReceptor) con.unshift({ c: C.find((c) => c.id === 'videonegro'), sc: Infinity });
+    const top = con.filter((item, i) => con.findIndex((other) => item.c === other.c) === i).slice(0, 3);
     // términos útiles de la consulta (sin palabras vacías)
     const qs = fixed.filter((w) => !STOP.has(w) && w !== 'no' && w.length > 2).map(stem);
     const res = IDX.map((x) => {
@@ -167,7 +170,8 @@
     const lim = { 'Guías paso a paso': 4, 'Diagnóstico': 2, 'Fallas': 3, 'Capítulos': 3, 'Secciones': 3, 'Enlaces': 2, 'Canales': 3, 'Controles de la interfaz': 3, 'Operación': 3, 'Tipos de contenido': 3, 'Imágenes': 3 };
     const corte = res.length ? res[0].sc * 0.18 : 0, grupos = {};
     res.forEach((r) => { if (r.sc < corte) return; (grupos[r.g] = grupos[r.g] || []); if (grupos[r.g].length < (lim[r.g] || 3)) grupos[r.g].push(r); });
-    return { q, fixed: fixed.join(' '), corr, con: top, res, grupos, mejor: res.find((r) => r.g !== 'Imágenes' && r.g !== 'Secciones') || res[0] };
+    const preferido = pideVideo && !esReceptor && res.find((r) => r.href === '#/diagnostico/video-no-aparece');
+    return { q, fixed: fixed.join(' '), corr, con: top, res, grupos, mejor: preferido || res.find((r) => r.g !== 'Imágenes' && r.g !== 'Secciones') || res[0] };
   }
   H.asistenteAnalizar = analizar;
 
@@ -175,6 +179,20 @@
   const TIPO = { 'Guías paso a paso': 'Guía paso a paso', 'Diagnóstico': 'Diagnóstico guiado', 'Fallas': 'Falla', 'Capítulos': 'Capítulo', 'Secciones': 'Sección', 'Enlaces': 'Enlace oficial', 'Canales': 'Canal o ubicación', 'Controles de la interfaz': 'Control de la interfaz', 'Tipos de contenido': 'Tipo de contenido', 'Operación': 'Rutina de operación', 'Imágenes': 'Imagen' };
   const imgTag = (r) => { const p = r.foto && H.P(r.foto); const src = p ? H.photoSrc(p) : r.thumb; return src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="ar-ico">' + ic(r.icon || 'file') + '</span>'; };
   const link = (r) => (r.photo && !r.href ? 'href="#" data-photo-open="' + esc(r.photo) + '"' : 'href="' + esc(r.href) + '"');
+  const respuestasPorTema = {
+    videonegro: ['En OBS Studio → Escenas, seleccione la escena del video. Con Modo Estudio activo, pulse Transición para verla en Programa. En Manager → Producción, seleccione el canal y pulse Transmitir si la salida está apagada. Pulse Play si la lista está detenida.', 'Si sigue negro en OBS, compruebe la Fuente multimedia: visibilidad, ruta en el equipo emisor y reproducción con un MP4 conocido. Si se ve en OBS pero no en la cajilla, compare la dirección de TV Player con la del canal y pruebe la señal en VLC.', ['#/cap/11/11.7', 'Guía original · Escenas de archivo local'], ['https://obsproject.com/kb/Media-Sources', 'OBS Studio · Fuentes multimedia'], ['https://github.com/ioseluiz/obs_manager/blob/v2.2.3/CHANGELOG.md', 'Manager · Correcciones por versión']],
+    websocket: ['Abra OBS Studio → Herramientas → Ajustes del servidor WebSocket. Habilite el servidor y la autenticación. En Manager → Ajustes, coloque el host, puerto y contraseña de ese OBS, y pulse Probar conexión y Guardar y Conectar.', 'Use 127.0.0.1 si ambas aplicaciones están en el mismo equipo. Para un OBS remoto, confirme con Redes la dirección y el acceso al puerto configurado.', ['#/guia/conectar-websocket', 'Guía original · Vincular OBS y Manager'], ['https://obsproject.com/kb/remote-control-guide', 'OBS Studio · WebSocket']],
+    cajilla: ['Compruebe que el canal esté transmitiendo en Manager → Producción y confirme si se ve en OBS. En la cajilla, verifique la dirección y el puerto en TV Player, Ethernet y la entrada HDMI del televisor.', 'Si la imagen está en OBS pero no llega a la pantalla, pruebe el canal en VLC desde la red autorizada. El resultado ayuda a identificar si revisar la cajilla o la distribución de la señal.', ['#/guia/cajilla-tvplayer', 'Guía original · TV Player'], ['https://github.com/ioseluiz/obs_manager/blob/v2.2.3/README.md', 'Manager · Reproducir un canal']],
+    canal: ['En Producción, cree o seleccione el canal con la dirección y el puerto asignados por Redes, agregue escenas de la Biblioteca y ordénelas. Pulse Transmitir para activar la salida UDP y Play para iniciar la rotación.', '', ['#/guia/playlist-transmitir', 'Guía original · Armar la lista y transmitir'], ['https://github.com/ioseluiz/obs_manager/blob/v2.2.3/README.md', 'Manager · Canales multi-salida']],
+    rotacion: ['En Producción, seleccione el canal y revise si está en pausa, detenido o fuera de horario. Use Reanudar o Play según el estado. Si el Manager se cerró, revise si Autopilot v2 ya estaba cargado en el OBS emisor.', '', ['#/diagnostico/rotacion-detenida', 'Diagnóstico de rotación'], ['https://github.com/ioseluiz/obs_manager/blob/v2.2.3/README.md', 'Manager · Autopilot v2']]
+  };
+  function respuestaDirecta(id) {
+    const ficha = respuestasPorTema[id]; if (!ficha) return '';
+    const [paso, despues, ...fuentes] = ficha;
+    return '<section class="card flat ar-answer"><h3>Qué hacer primero</h3><p>' + esc(paso) + '</p>' +
+      (despues ? '<p>' + esc(despues) + '</p>' : '') + '<div class="row small">' + fuentes.map(([url, nombre]) =>
+        '<a href="' + esc(url) + '"' + (url.startsWith('https:') ? ' target="_blank" rel="noopener"' : '') + '>' + esc(nombre) + '</a>').join(' · ') + '</div></section>';
+  }
   function respuesta(A) {
     if (!A.res.length) {
       return '<p>No encontré nada en el manual para «' + esc(A.q) + '». Pruebe a describir qué ve en el televisor, en Manager o en OBS, por ejemplo: «la cajilla no muestra imagen», «Manager no conecta con OBS» o «cómo creo un canal».</p>' +
@@ -186,7 +204,8 @@
     const notas = []; A.con.forEach((t) => { if (t.c.seg) notas.push(['warning', NOTAS.seg]); if (t.c.nota && NOTAS[t.c.nota]) notas.push([t.c.nota === 'electrica' ? 'danger' : t.c.nota === 'clave' ? 'notice' : 'warning', NOTAS[t.c.nota]]); });
     notas.slice(0, 2).forEach((n) => { h += '<div class="callout ' + n[0] + '"><div class="ico">' + ic(n[0] === 'info' ? 'info' : 'alert', 'sm') + '</div><div>' + n[1] + '</div></div>'; });
     const b = A.mejor;
-    h += '<p>' + (A.con[0] && (A.con[0].c.seg || A.con[0].c.nota === 'electrica') ? 'Primero atienda el aviso de seguridad. Después, ' : '') + 'le recomiendo empezar por:</p>' +
+    h += respuestaDirecta(A.con[0]?.c.id);
+    h += '<p>Procedimiento recomendado</p>' +
       '<a class="ar-best" ' + link(b) + '><span class="ar-img">' + imgTag(b) + '</span><span class="ar-txt"><span class="eyebrow">' + esc(TIPO[b.g] || b.g) + '</span><b>' + esc(b.t) + '</b><span class="small muted">' + esc(b.s || '') + '</span><span class="btn sm primary">' + ic('arrowR', 'sm') + 'Abrir</span></span></a>';
     const resto = ORDEN.filter((g) => A.grupos[g]).map((g) => { const its = A.grupos[g].filter((r) => r !== b); return its.length ? '<div class="ar-group"><div class="ar-gt">' + esc(g) + '</div><div class="ar-list">' + its.map((r) => '<a class="ar-item" ' + link(r) + '><span class="ar-img">' + imgTag(r) + '</span><span class="ar-txt"><b>' + esc(r.t) + '</b><span class="small muted">' + esc(r.s || '') + '</span></span></a>').join('') + '</div></div>' : ''; }).join('');
     if (resto) h += '<details class="ar-more"' + (A.res.length <= 8 ? ' open' : '') + '><summary>También le puede servir</summary>' + resto + '</details>';
@@ -274,3 +293,4 @@
     if (o.q) ask(o.q); else setTimeout(() => inp.focus(), 50);
   };
 })();
+

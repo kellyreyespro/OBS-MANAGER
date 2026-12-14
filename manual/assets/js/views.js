@@ -47,10 +47,9 @@
     (o.tag ? '<span class="icard-tag' + (o.tagCls ? ' ' + o.tagCls : '') + '">' + esc(o.tag) + '</span>' : '') + '</span><span class="icard-body"><b>' + esc(o.t) + '</b>' + (o.d ? '<span>' + esc(o.d) + '</span>' : '') + '</span></a>';
   const guideCard = (g) => imgCard({ href: '#/guia/' + g.id, foto: H.guideCover(g), t: g.t, d: g.pasos.length + ' pasos' + (g.tiempo && !/No indicado/i.test(g.tiempo) ? ' · ' + g.tiempo : ''), tag: g.oficial ? 'Guía v2.2.3' : 'Tutorial', tagCls: g.oficial ? 'green' : '' });
   H.guideCard = guideCard; H.imgCard = imgCard;
-  const linkCard = (v) => '<article class="vcard" id="v-' + esc(v.id) + '"><a class="vthumb link-thumb" href="' + esc(v.url) + '" target="_blank" rel="noopener" title="Abrir (requiere internet)"><span class="play">' + ic(v.icon || 'link') + '</span><span class="dur">' + esc(v.sitio) + '</span></a>' +
+  const linkCard = (v) => '<article class="vcard" id="v-' + esc(v.id) + '"><a class="vthumb link-thumb" href="' + esc(v.url) + '" target="_blank" rel="noopener" aria-label="' + esc((v.tipo === 'Descarga' ? 'Descargar: ' : 'Abrir: ') + v.t) + '">' + (imgOf(v.foto) || '<span class="play">' + ic(v.icon || 'link') + '</span>') + '</a>' +
     '<div class="vc-body"><div class="row"><span class="badge ' + ({ Descarga: 'blue', Mapa: 'green' }[v.tipo] || 'gray') + '">' + esc(v.tipo) + '</span><span class="small muted">' + esc(v.sitio) + '</span></div><h3>' + esc(v.t) + '</h3><p class="small muted">' + esc(v.tema) + '</p>' +
-    '<p class="mono small" style="word-break:break-all;margin:0 0 8px">' + esc(v.url) + '</p>' +
-    '<div class="row"><a class="btn sm primary" href="' + esc(v.url) + '" target="_blank" rel="noopener">' + ic('link', 'sm') + 'Abrir</a><button class="btn sm" data-qr="' + esc(v.id) + '">' + ic('qr', 'sm') + 'En el teléfono</button><button class="btn sm ghost" data-copy="' + esc(v.url) + '">' + ic('clipboard', 'sm') + 'Copiar</button></div>' +
+    '<div class="row"><a class="btn sm primary" href="' + esc(v.url) + '" target="_blank" rel="noopener">' + (v.tipo === 'Descarga' ? ic('download', 'sm') + 'Descargar' : ic('link', 'sm') + 'Abrir') + '</a><button class="btn sm" data-qr="' + esc(v.id) + '">' + ic('qr', 'sm') + 'En el teléfono</button><button class="btn sm ghost" data-copy="' + esc(v.url) + '">' + ic('clipboard', 'sm') + 'Copiar enlace</button></div>' +
     '<div class="small muted vc-caps">' + (v.caps || []).map((c) => H.chapterByNum[c] ? '<a href="#/cap/' + c + '">Cap. ' + c + '</a>' : '').join(' · ') + '</div></div></article>';
   H.videoCard = linkCard;
 
@@ -73,6 +72,7 @@
         L({ href: '#/diagnostico', foto: 'caj.tvplayer', t: '¿Qué está fallando?', d: 'Diagnóstico por síntomas y validador de direcciones' }),
         L({ href: '#/diagnostico/manager-no-conecta', foto: 'man.ajustes_ws', t: 'Manager no conecta con OBS', d: 'Diagnóstico guiado' }),
         L({ href: '#/diagnostico/cajilla-sin-imagen', foto: 'caj.config', t: 'La cajilla no muestra imagen', d: 'Diagnóstico guiado' }),
+        L({ href: '#/diagnostico/video-no-aparece', foto: 'man.produccion', t: 'El video queda en negro', d: 'Compruebe primero la escena y la salida del canal' }),
         G('diagnostico-canal'), G('calibrar-capacidad'),
         L({ href: '#/defectos', foto: 'man.produccion', t: 'Fallas de imagen y audio', d: H.defects.length + ' fallas con sus causas' })] }
     ];
@@ -349,3 +349,4 @@
     });
   });
 })();
+

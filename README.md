@@ -18,13 +18,13 @@ Para consultar el paquete sin conexión, **extraiga todos los archivos del ZIP**
 |---|---|
 | [`manual/`](manual/) | Manual interactivo: abra `manual/index.html` |
 | [`manual/imagenes/`](manual/imagenes/) | Capturas de la guía, ordenadas por tema |
-| [`guia/`](guia/) | Guía mejorada v2.2.3 en [PDF](guia/Guia_OBS_AutomationManager_v2.2.3_Mejorada.pdf) y [Word](guia/Guia_OBS_AutomationManager_v2.2.3_Mejorada.docx) |
+| [`guia/`](guia/) | Guía v2.2.3 en [PDF con enlace al HTML](guia/Manual_OBS_Completo.pdf) y [Word](guia/Guia_OBS_AutomationManager.docx) |
 
 ## Cómo verlo
 
 - **En línea:** https://kellyreyespro.github.io/OBS-MANAGER/manual/
 - **En su computadora:** pulse **Code → Download ZIP**, descomprima el archivo y abra `manual/index.html` con doble clic. Funciona sin internet y no requiere instalación.
-- **Guía para leer o imprimir:** [`guia/Manual_OBS_Completo.pdf`](guia/Manual_OBS_Completo.pdf), con acceso al HTML. La guía original también se conserva en `guia/`.
+- **Guía para leer o imprimir:** [PDF público](https://kellyreyespro.github.io/OBS-MANAGER/guia/Manual_OBS_Completo.pdf), con acceso al HTML desde la portada.
 
 ## Actualizar las descargas
 
@@ -59,3 +59,4 @@ Publique también los archivos generados `guia/Manual_OBS_Completo.pdf` y `desca
 - Guía original v2.2.3: trabajo en equipo de la División INI, presentado por Kelly Reyes.
 - OBS Automation Manager: [ioseluiz/obs_manager](https://github.com/ioseluiz/obs_manager). OBS Studio: [obsproject.com](https://obsproject.com).
 - Imágenes satelitales de los mapas: Esri World Imagery (Vantor, Earthstar Geographics y comunidad GIS).
+
