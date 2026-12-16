@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Demostración interactiva de OBS Automation Manager 2.2.3 con canales y escenas de ejemplo.">
+<title>Simulador · OBS Automation Manager</title>
+<link rel="icon" href="manual/assets/img/favicon.svg" type="image/svg+xml">
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#13283d;background:#f2f5f8;--navy:#102742;--blue:#11436d;--line:#d9e3ec;--muted:#53677b;--surface:white;--green:#096047}
+*{box-sizing:border-box}body{margin:0}a{color:#164e83}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1576c2;outline-offset:3px}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.48}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+aside{background:var(--navy);color:#f4f8fc;padding:24px 16px;display:flex;flex-direction:column;gap:25px}
+.brand{font-weight:750;line-height:1.3;padding:4px 9px}.brand span{display:block;margin-top:6px;color:#aac7dd;font-size:.83rem;font-weight:500}
+nav{display:grid;gap:5px}nav button{color:inherit;text-align:left;background:transparent;border:0;border-left:3px solid transparent;padding:11px 9px;border-radius:6px;font-weight:650}
+nav button:hover,nav button[aria-current=page]{background:#20496e}nav button[aria-current=page]{border-color:#ef4764}aside a{color:#dbeafb;margin:0 9px;font-size:.86rem}
+.workspace{min-width:0;display:flex;flex-direction:column}
+header{min-height:77px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px clamp(16px,3vw,34px)}
+header img{width:134px;max-width:30vw;height:auto}header strong{display:block;font-size:1.07rem}.small{font-size:.83rem;color:var(--muted)}
+main{padding:clamp(16px,3vw,34px);max-width:1450px;width:100%;margin:auto auto 0}
+.notice{margin:0 0 18px;background:#e6eef8;color:#1b4b73;padding:9px 13px;border-radius:7px;font-size:.84rem}
+.hero,.panel,.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:20px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.17;letter-spacing:-.024em}h2{font-size:1.12rem}h3{font-size:1rem}.hero p,.panel p{margin-top:8px;color:var(--muted)}
+.stats,.cards,.columns{display:grid;gap:14px;margin-top:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:minmax(210px,1fr) minmax(0,2fr)}
+.stat span{display:block;font-size:.86rem;color:var(--muted)}.stat strong{display:block;font-size:1.62rem;overflow-wrap:anywhere}
+.actions,.section-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions{margin-top:14px}.section-head{justify-content:space-between;margin-bottom:13px}
+.btn{padding:8px 12px;min-height:39px;border:1px solid #c9d8e5;border-radius:7px;background:#f7fafc;color:#18344f;font-weight:650;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;line-height:1.25}
+.btn:hover{filter:brightness(.96)}.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}.btn.live{background:#aa1e3b;color:white;border-color:#aa1e3b}
+.channel-card{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:12px}.channel-card .btn,.entry-list .btn{width:100%;justify-content:space-between}
+.screen{min-height:145px;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;padding:18px;background:#132336;border-radius:8px;color:white;margin:10px 0;font-weight:750;letter-spacing:.01em}
+.screen.image{background:linear-gradient(130deg,#133754,#197279)}.screen.video{background:linear-gradient(130deg,#1e2349,#68405b)}.screen.web{background:linear-gradient(130deg,#17375b,#356f9e)}
+.screen small{display:block;font-weight:500;color:#ecf3fa;margin-bottom:6px}.screen b{font-size:clamp(1rem,2.7vw,1.55rem);overflow-wrap:anywhere}
+.status{display:inline-block;font-size:.78rem;font-weight:700;background:#edf2f6;color:#466276;border-radius:20px;padding:3px 8px}.status.good{background:#dcf3e8;color:var(--green)}.status.on{background:#fce2e7;color:#971633}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:.92rem}th,td{padding:9px 8px;border-bottom:1px solid #e5edf4}th{color:var(--muted)}tr[aria-current=true]{background:#e6f2fd}td .btn{font-size:.84rem}
+.entry-list{display:grid;gap:7px}.entry-list [aria-pressed=true]{background:#dceaf7;border-color:#9ab7d2}
+.controls{margin-bottom:12px}.fields{display:grid;gap:13px;margin-top:14px}label{font-size:.9rem;font-weight:650}label input,label select{display:block;width:100%;border:1px solid #b8c8d8;padding:8px 9px;border-radius:7px;color:inherit;background:#fff;margin-top:4px}
+dialog{width:min(470px,94vw);border:1px solid var(--line);border-radius:12px;color:#13283d;padding:24px}dialog::backdrop{background:#0c223886}dialog .actions{justify-content:flex-end}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:12px}.day{padding:6px 0;border-radius:6px;font-size:.87rem}.day.today{background:var(--blue);color:white;font-weight:700}.weekday{color:var(--muted);font-size:.75rem}
+.log{list-style:none;padding:0;margin:6px 0 0}.log li{padding:8px 0;border-bottom:1px solid var(--line)}.log time{color:var(--muted);margin-right:10px;font-variant-numeric:tabular-nums}
+footer{padding:14px clamp(16px,3vw,34px);color:var(--muted);font-size:.82rem;margin-top:auto}
+@media(max-width:900px){.shell{grid-template-columns:183px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}
+@media(max-width:630px){.shell{display:block}aside{gap:8px;padding:10px}aside nav{display:flex;overflow-x:auto;gap:4px}nav button{flex:0 0 auto;padding:7px 9px;font-size:.85rem}aside .brand span,aside>a{display:none}header img{width:105px}.cards{grid-template-columns:1fr}.panel,.hero,.stat{padding:14px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">OBS Automation Manager<span>División de Ingeniería · INI</span></div>
+    <nav id="navigation" aria-label="Módulos de la aplicación"></nav>
+    <a href="manual/">Abrir manual interactivo ↗</a>
+  </aside>
+  <div class="workspace">
+    <header>
+      <div><strong>OBS Automation Manager</strong><span class="small">Simulación de la versión 2.2.3</span></div>
+      <img src="manual/assets/img/logo-acp.png" alt="Canal de Panamá" width="134">
+    </header>
+    <main>
+      <p class="notice">Práctica con datos ficticios. Los controles simulan la conexión y la emisión dentro de esta página.</p>
+      <p id="feedback" role="status" class="small" hidden></p>
+      <div id="view"></div>
+    </main>
+    <footer><a href="./">Documentación</a> · <a href="manual/">Manual HTML</a> · <a href="manual/imagenes/06_Manager_Inicio/OBS_020_Pantalla_Inicio_Manager_223.png">Ver captura de la app real</a></footer>
+  </div>
+</div>
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="edit-form">
+    <h2 id="editor-title"></h2>
+    <div class="fields" id="editor-fields"></div>
+    <div class="actions"><button type="button" class="btn" id="cancel">Cancelar</button><button type="submit" class="btn primary">Guardar</button></div>
+  </form>
+</dialog>
+<noscript>Active JavaScript para usar la simulación. <a href="./">Volver a la documentación</a>.</noscript>
+<script>
+'use strict';
+const modules = {
+  inicio:'Inicio', calendario:'Calendario de Cumpleaños', biblioteca:'Biblioteca de Escenas',
+  contadores:'Contadores', produccion:'Producción', logs:'Logs', ajustes:'Ajustes'
+};
+const sceneTypes = {image:'Imagen', video:'Video', web:'URL / Dashboard'};
+let scenes = [
+  {id:1,name:'Avisos de Ingeniería',type:'image',seconds:15},
+  {id:2,name:'Video institucional',type:'video',seconds:20},
+  {id:3,name:'Panel de indicadores',type:'web',seconds:25}
+];
+function makeChannel(id, name, playlist) {
+  return {id,name,playlist,active:0,transmitting:false,mode:'stopped',left:0,deadline:0};
+}
+let channels = [makeChannel(1,'Pantalla de recepción',[1,2]),makeChannel(2,'Pantalla de reuniones',[3,1])];
+let selected = 1;
+let connected = false;
+let counter = null;
+let sequence = 4;
+let settings = {host:'127.0.0.1',port:4455};
+let month = new Date();
+let events = [];
+let saveEntry;
+const nav = document.querySelector('#navigation');
+const view = document.querySelector('#view');
+const editor = document.querySelector('#editor');
+const form = document.querySelector('#edit-form');
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const button = (label,action,kind='',attributes='') => '<button type="button" class="btn '+kind+'" data-action="'+action+'" '+attributes+'>'+label+'</button>';
+const title = (name,summary) => '<section class="hero"><h1>'+name+'</h1><p>'+summary+'</p></section>';
+const go = route => { location.hash = route; };
+function route() { const key = location.hash.slice(1); return Object.hasOwn(modules,key) ? key : 'inicio'; }
+function currentScene(channel) { return scenes.find(scene => scene.id === channel.playlist[channel.active]); }
+function status(text,kind='') { return '<span class="status '+kind+'">'+text+'</span>'; }
+function remaining(channel) { return channel.mode === 'playing' ? Math.max(0, Math.ceil((channel.deadline-Date.now())/1000)) : channel.left; }
+function record(message) {
+  events.unshift({message,time:new Date().toLocaleTimeString('es-PA')});
+  const feedback = document.querySelector('#feedback');
+  feedback.hidden = false;
+  feedback.textContent = message;
+}
+function preview(channel) {
+  const scene = currentScene(channel);
+  if (!channel.transmitting || !scene) return '<div class="screen"><b>Sin señal simulada</b></div>';
+  return '<div class="screen '+scene.type+'"><div><small>'+sceneTypes[scene.type]+' de ejemplo</small><b>'+escapeHtml(scene.name)+'</b></div></div>';
+}
+function renderHome() {
+  const stats = [
+    ['Canales activos', channels.filter(channel=>channel.transmitting).length],
+    ['Escenas en biblioteca', scenes.length],
+    ['Dashboards', scenes.filter(scene=>scene.type==='web').length],
+    ['Conexión OBS',connected?'Conectado':'Sin conexión']
+  ];
+  return title('Centro de control','Conecta el OBS de prueba, prepara escenas y activa un canal desde Producción.')+
+    '<section class="stats" aria-label="Estado de la demo">'+stats.map(([label,value])=>'<div class="stat"><span>'+label+'</span><strong>'+value+'</strong></div>').join('')+'</section>'+
+    '<section class="panel" style="margin-top:14px"><h2>Acciones rápidas</h2><div class="actions">'+button(connected?'Desconectar OBS':'Conectar OBS','connection','primary')+button('Nuevo canal','new-channel')+button('Ver Producción','open-production')+button('Ver Biblioteca','open-library')+'</div></section>'+
+    '<div class="cards">'+channels.map(channel=>'<article class="panel"><div class="section-head"><h2>'+escapeHtml(channel.name)+'</h2>'+status(channel.transmitting?'En vivo':'Sin emisión',channel.transmitting?'on':'')+'</div>'+preview(channel)+button('Abrir canal','select-channel','','data-id="'+channel.id+'"')+'</article>').join('')+'</div>';
+}
+function renderLibrary() {
+  return title('Biblioteca de Escenas','Crea una imagen, un video o una escena web de ejemplo para usar en los canales.')+
+    '<section class="panel" style="margin-top:14px"><div class="section-head"><h2>Escenas disponibles</h2>'+button('Nueva escena','new-scene','primary')+'</div>'+
+    '<div class="table-wrap"><table><thead><tr><th scope="col">Escena</th><th scope="col">Tipo</th><th scope="col">Duración</th><th scope="col">Acción</th></tr></thead><tbody>'+
+    scenes.map(scene=>'<tr><td>'+escapeHtml(scene.name)+'</td><td>'+sceneTypes[scene.type]+'</td><td>'+scene.seconds+' s</td><td>'+button('Editar','edit-scene','','data-id="'+scene.id+'" aria-label="Editar '+escapeHtml(scene.name)+'"')+'</td></tr>').join('')+'</tbody></table></div></section>';
+}
+function renderProduction() {
+  const channel = channels.find(item=>item.id===selected);
+  const hasItems = channel.playlist.length > 0;
+  const hasConnection = connected && hasItems;
+  return title('Producción','Selecciona un canal, arma su lista y controla por separado la emisión y la rotación.')+
+    '<div class="columns"><section class="panel"><div class="section-head"><h2>Canales</h2>'+button('Nuevo canal','new-channel')+'</div><div class="entry-list">'+
+    channels.map(item=>button(escapeHtml(item.name),'select-channel','','data-id="'+item.id+'" aria-pressed="'+(item.id===selected)+'"')).join('')+
+    '</div></section><section class="panel"><div class="section-head"><h2>'+escapeHtml(channel.name)+'</h2>'+status(channel.transmitting?'En vivo':'Sin emisión',channel.transmitting?'on':'')+'</div>'+
+    preview(channel)+'<div class="actions controls">'+
+    button(channel.transmitting?'Detener transmisión':'Transmitir','transmit',channel.transmitting?'live':'primary',hasConnection?'':'disabled')+
+    button(channel.mode==='paused'?'Reanudar':'Play','play','',hasConnection&&channel.mode!=='playing'?'':'disabled')+
+    button('Pausa','pause','',channel.mode==='playing'?'':'disabled')+button('Anterior','previous','',hasConnection?'':'disabled')+
+    button('Siguiente','next','',hasConnection?'':'disabled')+button('Detener rotación','stop','',channel.mode==='stopped'?'disabled':'')+'</div>'+
+    '<p class="small">'+(connected?'Escena: '+escapeHtml(currentScene(channel)?.name??'Sin escenas')+' · Tiempo: <b id="timer">'+remaining(channel)+'</b> s':'Conecta el OBS simulado desde Inicio o Ajustes.')+'</p>'+
+    '<div class="section-head" style="margin-top:16px"><h3>Lista de reproducción</h3>'+button('Agregar escena','add-to-channel')+'</div>'+
+    (hasItems?'<div class="table-wrap"><table><thead><tr><th scope="col">Escena</th><th scope="col">Duración</th><th scope="col">Orden</th></tr></thead><tbody>'+
+    channel.playlist.map((id,index)=>{
+      const scene=scenes.find(item=>item.id===id);
+      return '<tr aria-current="'+(index===channel.active)+'"><td>'+escapeHtml(scene.name)+'</td><td>'+scene.seconds+' s</td><td class="actions" style="margin:0">'+
+      button('↑','move-up','','data-index="'+index+'" aria-label="Subir '+escapeHtml(scene.name)+'" '+(index?'':'disabled'))+
+      button('↓','move-down','','data-index="'+index+'" aria-label="Bajar '+escapeHtml(scene.name)+'" '+(index<channel.playlist.length-1?'':'disabled'))+
+      button('Quitar','remove-scene','','data-index="'+index+'" aria-label="Quitar '+escapeHtml(scene.name)+'"')+'</td></tr>';
+    }).join('')+'</tbody></table></div>':'<p>Agrega una escena de la Biblioteca para preparar el canal.</p>')+'</section></div>';
+}
+function renderCalendar() {
+  const year=month.getFullYear(), number=month.getMonth(), now=new Date();
+  const padding=(new Date(year,number,1).getDay()+6)%7;
+  const cells=Array.from({length:new Date(year,number+1,0).getDate()},(_,i)=>{
+    const day=i+1;
+    const today=year===now.getFullYear()&&number===now.getMonth()&&day===now.getDate();
+    return '<span class="day'+(today?' today':'')+'"'+(today?' aria-current="date"':'')+'>'+day+'</span>';
+  }).join('');
+  return title('Calendario de Cumpleaños','Explora cómo se marca el día actual y agrega un calendario de muestra a la Biblioteca.')+
+    '<section class="panel" style="margin-top:14px"><div class="section-head">'+button('Anterior','previous-month')+
+    '<h2>'+new Intl.DateTimeFormat('es-PA',{month:'long',year:'numeric'}).format(month)+'</h2>'+button('Siguiente','next-month')+'</div>'+
+    '<div class="month">'+['Lu','Ma','Mi','Ju','Vi','Sá','Do'].map(day=>'<span class="weekday">'+day+'</span>').join('')+'<span></span>'.repeat(padding)+cells+'</div>'+
+    '<div class="actions">'+button('Agregar escena de calendario','calendar-scene','primary')+'</div></section>';
+}
+function updateCounter() {
+  const output=document.querySelector('#counter-value');
+  if (!output || !counter) return;
+  const seconds=Math.max(0,Math.ceil((counter.target-Date.now())/1000));
+  output.textContent=Math.floor(seconds/86400)+' d · '+Math.floor(seconds/3600)%24+' h · '+Math.floor(seconds/60)%60+' min · '+seconds%60+' s';
+}
+function renderCounters() {
+  return title('Contadores','Configura una cuenta regresiva local con una fecha de ejemplo.')+
+    '<section class="panel" style="margin-top:14px"><div class="section-head"><h2>Cuenta regresiva</h2>'+button('Nuevo contador','new-counter','primary')+'</div>'+
+    (counter?'<h3>'+escapeHtml(counter.name)+'</h3><div class="screen web"><b id="counter-value"></b></div>':'<p>Crea un contador para ver su vista previa.</p>')+'</section>';
+}
+function renderLogs() {
+  return title('Logs','Consulta las acciones realizadas durante esta sesión de práctica.')+
+    '<section class="panel" style="margin-top:14px">'+(events.length?'<ol class="log">'+events.map(event=>'<li><time>'+event.time+'</time>'+escapeHtml(event.message)+'</li>').join('')+'</ol>':'<p>Las acciones aparecerán aquí cuando uses la demo.</p>')+'</section>';
+}
+function renderSettings() {
+  return title('Ajustes','Prueba el flujo de conexión WebSocket con valores de ejemplo.')+
+    '<section class="panel" style="margin-top:14px"><div class="section-head"><h2>Conexión WebSocket</h2>'+status(connected?'Conectado':'Sin conexión',connected?'good':'')+'</div>'+
+    '<p>Host de ejemplo <b>'+escapeHtml(settings.host)+'</b> · Puerto <b>'+settings.port+'</b></p><div class="actions">'+button('Editar parámetros','edit-connection')+
+    button(connected?'Desconectar OBS':'Conectar OBS','connection','primary')+'</div></section>';
+}
+const views={inicio:renderHome,biblioteca:renderLibrary,produccion:renderProduction,calendario:renderCalendar,contadores:renderCounters,logs:renderLogs,ajustes:renderSettings};
+function render() {
+  const key=route();
+  nav.innerHTML=Object.entries(modules).map(([id,label])=>'<button type="button" data-route="'+id+'"'+(id===key?' aria-current="page"':'')+'>'+label+'</button>').join('');
+  view.innerHTML=views[key]();
+  updateCounter();
+}
+nav.addEventListener('click',event=>{ if (event.target.dataset.route) go(event.target.dataset.route); });
+window.addEventListener('hashchange',render);
+function edit(title,fields,save) {
+  document.querySelector('#editor-title').textContent=title;
+  document.querySelector('#editor-fields').innerHTML=fields;
+  saveEntry=save;
+  editor.showModal();
+  form.querySelector('input,select')?.focus();
+}
+document.querySelector('#cancel').addEventListener('click',()=>editor.close());
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  if (!saveEntry(new FormData(form))) return;
+  editor.close();
+  render();
+});
+const nameInput = name => '<label>Nombre<input name="name" required maxlength="70" value="'+escapeHtml(name)+'"></label>';
+function editScene(scene) {
+  edit(scene?'Editar escena':'Nueva escena',nameInput(scene?.name??'')+
+    '<label>Tipo<select name="type">'+Object.entries(sceneTypes).map(([key,label])=>'<option value="'+key+'"'+(key===scene?.type?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
+    '<label>Duración (segundos)<input name="seconds" type="number" min="2" max="600" required value="'+(scene?.seconds??15)+'"></label>',data=>{
+    const name=data.get('name').trim();
+    if (!name) { form.elements.name.value=''; form.elements.name.reportValidity(); return false; }
+    const fields={name,type:data.get('type'),seconds:Number(data.get('seconds'))};
+    if (scene) Object.assign(scene,fields);
+    else scenes.push({id:sequence++,...fields});
+    record((scene?'Escena actualizada: ':'Escena creada: ')+name);
+    return true;
+  });
+}
+function start(channel,seconds) {
+  channel.mode='playing';
+  channel.deadline=Date.now()+seconds*1000;
+}
+function changeScene(channel,index) {
+  channel.active=(index+channel.playlist.length)%channel.playlist.length;
+  channel.left=currentScene(channel).seconds;
+  if (channel.mode==='playing') start(channel,channel.left);
+}
+function changePlaylist(channel,index,move) {
+  const oldActive=channel.active;
+  if (move===0) {
+    channel.playlist.splice(index,1);
+    if (!channel.playlist.length) {
+      Object.assign(channel,{active:0,transmitting:false,mode:'stopped',left:0});
+    } else if (oldActive===index) {
+      changeScene(channel,Math.min(index,channel.playlist.length-1));
+    } else if (index<oldActive) channel.active--;
+    return;
+  }
+  const target=index+move;
+  [channel.playlist[index],channel.playlist[target]]=[channel.playlist[target],channel.playlist[index]];
+  if (oldActive===index) channel.active=target;
+  else if (oldActive===target) channel.active=index;
+}
+view.addEventListener('click',event=>{
+  const control=event.target.closest('[data-action]');
+  if (!control) return;
+  const {action,id,index}=control.dataset;
+  const channel=channels.find(item=>item.id===selected);
+  switch(action) {
+    case 'open-production':go('produccion');return;
+    case 'open-library':go('biblioteca');return;
+    case 'select-channel':selected=Number(id);go('produccion');break;
+    case 'connection':
+      connected=!connected;
+      if (!connected) for (const item of channels) Object.assign(item,{transmitting:false,mode:'stopped',left:0});
+      record(connected?'OBS conectado en la simulación.':'OBS desconectado en la simulación.');
+      break;
+    case 'edit-connection':
+      edit('Parámetros de ejemplo','<label>Host<input name="host" maxlength="80" required value="'+escapeHtml(settings.host)+'"></label><label>Puerto<input name="port" type="number" min="1" max="65535" required value="'+settings.port+'"></label>',data=>{
+        const host=data.get('host').trim();
+        if (!host) {form.elements.host.value='';form.elements.host.reportValidity();return false;}
+        settings={host,port:Number(data.get('port'))};
+        record('Parámetros de ejemplo guardados.');
+        return true;
+      });return;
+    case 'new-scene':editScene();return;
+    case 'edit-scene':editScene(scenes.find(scene=>scene.id===Number(id)));return;
+    case 'new-channel':
+      edit('Nuevo canal',nameInput(''),data=>{
+        const name=data.get('name').trim();
+        if (!name) {form.elements.name.value='';form.elements.name.reportValidity();return false;}
+        selected=sequence++;
+        channels.push(makeChannel(selected,name,[]));
+        record('Canal creado: '+name);
+        go('produccion');
+        return true;
+      });return;
+    case 'add-to-channel':
+      edit('Agregar escena al canal','<label>Escena<select name="scene">'+scenes.map(scene=>'<option value="'+scene.id+'">'+escapeHtml(scene.name)+'</option>').join('')+'</select></label>',data=>{
+        channel.playlist.push(Number(data.get('scene')));
+        record('Lista actualizada: '+channel.name);
+        return true;
+      });return;
+    case 'transmit':channel.transmitting=!channel.transmitting;record((channel.transmitting?'Emisión simulada activada: ':'Emisión simulada detenida: ')+channel.name);break;
+    case 'play':start(channel,channel.mode==='paused'?channel.left:currentScene(channel).seconds);record('Rotación iniciada: '+channel.name);break;
+    case 'pause':channel.left=remaining(channel);channel.mode='paused';record('Rotación en pausa: '+channel.name);break;
+    case 'stop':channel.mode='stopped';channel.left=0;record('Rotación detenida: '+channel.name);break;
+    case 'previous':changeScene(channel,channel.active-1);break;
+    case 'next':changeScene(channel,channel.active+1);break;
+    case 'remove-scene':changePlaylist(channel,Number(index),0);break;
+    case 'move-up':changePlaylist(channel,Number(index),-1);break;
+    case 'move-down':changePlaylist(channel,Number(index),1);break;
+    case 'previous-month':month=new Date(month.getFullYear(),month.getMonth()-1,1);break;
+    case 'next-month':month=new Date(month.getFullYear(),month.getMonth()+1,1);break;
+    case 'calendar-scene':scenes.push({id:sequence++,name:'Calendario de ejemplo',type:'image',seconds:15});record('Calendario agregado a la Biblioteca.');break;
+    case 'new-counter':
+      edit('Nuevo contador',nameInput('')+'<label>Fecha y hora del evento<input name="target" type="datetime-local" required></label>',data=>{
+        const name=data.get('name').trim();
+        if (!name){form.elements.name.value='';form.elements.name.reportValidity();return false;}
+        counter={name,target:new Date(data.get('target')).getTime()};
+        record('Contador creado: '+name);
+        return true;
+      });return;
+    default:return;
+  }
+  render();
+});
+setInterval(()=>{
+  let changed=false;
+  for (const channel of channels) {
+    if (channel.mode==='playing'&&Date.now()>=channel.deadline) {
+      changeScene(channel,channel.active+1);
+      changed=true;
+    }
+  }
+  if (changed&&['inicio','produccion'].includes(route())&&!editor.open) render();
+  const timer=document.querySelector('#timer');
+  if (timer) timer.textContent=remaining(channels.find(channel=>channel.id===selected));
+  updateCounter();
+},250);
+render();
+</script>
+</body>
+</html>

@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Consulte el manual OBS Automation Manager o descargue la guía PDF y el paquete completo para usar sin conexión.">
-  <title>Manual OBS Automation Manager · Descargas</title>
+  <meta name="description" content="Manual HTML, documentación técnica y simulador de OBS Automation Manager 2.2.3.">
+  <title>OBS Automation Manager · Manual y simulador</title>
   <link rel="icon" href="manual/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="descargas.css">
+  <style>.entry-links{display:flex;flex-wrap:wrap;gap:12px}.entry-links a:nth-child(2){background:#224c6d;border:1px solid #7698ad;color:white}.hint a{text-underline-offset:3px}</style>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -16,11 +17,15 @@
   </header>
   <main id="contenido">
     <section class="hero" aria-labelledby="titulo">
-      <p class="eyebrow">DOCUMENTACIÓN · VERSIÓN 2.2.3</p>
-      <h1 id="titulo">Manual OBS<br>Automation Manager</h1>
+      <p class="eyebrow">TELEVISIÓN DIGITAL INI · VERSIÓN 2.2.3</p>
+      <h1 id="titulo">OBS Automation<br>Manager</h1>
       <p class="lead">Todo lo que necesita para configurar y operar OBS Studio, OBS Automation Manager y las cajillas IPTV.</p>
-      <a class="button primary" href="manual/">Abrir el manual interactivo <span aria-hidden="true">→</span></a>
-      <p class="hint">Consulte los capítulos, las guías paso a paso y el asistente de diagnóstico desde su navegador.</p>
+      <div class="entry-links">
+        <a class="button primary" href="manual/">Abrir manual HTML <span aria-hidden="true">→</span></a>
+        <a class="button" href="simulador.html">Probar simulador <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="hint">El manual explica la operación. El simulador permite practicar con datos de ejemplo desde el navegador.</p>
+      <p class="hint"><a href="documentacion.html">Ver documentación técnica</a> · <a href="https://github.com/ioseluiz/obs_manager/releases">Descargar la app de Windows</a></p>
     </section>
     <section class="downloads" aria-labelledby="descargas">
       <div class="section-title"><p class="eyebrow">GUÁRDELO PARA DESPUÉS</p><h2 id="descargas">Descargue el manual</h2></div>
@@ -30,7 +35,7 @@
           <span class="badge">PDF · LECTURA E IMPRESIÓN</span>
           <h3>Guía en PDF · edición anterior</h3>
           <p>La guía de configuración y operación, con sus capturas. Incluye un enlace y un código QR para abrir el manual HTML en línea.</p>
-          <a class="button dark" href="guia/Manual_OBS_Completo.pdf" download>Descargar PDF <span aria-hidden="true">↓</span></a>
+          <a class="button dark" href="guia/Manual_OBS_Completo.pdf">Abrir PDF <span aria-hidden="true">→</span></a>
         </article>
         <article>
           <img class="download-cover" src="manual/imagenes/06_Manager_Inicio/OBS_020_Pantalla_Inicio_Manager_223.png" alt="Pantalla inicial de OBS Automation Manager 2.2.3" width="420" height="236" loading="lazy">
@@ -50,4 +55,3 @@
   <footer>Guía original v2.2.3: División INI · Presentado por Kelly Reyes.<br><a href="https://github.com/kellyreyespro/OBS-MANAGER">Ver el repositorio en GitHub</a></footer>
 </body>
 </html>
-

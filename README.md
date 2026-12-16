@@ -3,12 +3,18 @@
 Manual de configuración y operación para la transmisión de **televisión digital INI**: OBS Studio, OBS Automation Manager 2.2.3 y cajillas IPTV.
 División de Ingeniería · Canal de Panamá.
 
-## Abrir o descargar el manual
+## Abrir en línea
+
+- **[Manual HTML interactivo](https://kellyreyespro.github.io/OBS-MANAGER/manual/)** para instalar, configurar, operar y diagnosticar el circuito.
+- **[Simulador de OBS Automation Manager](https://kellyreyespro.github.io/OBS-MANAGER/simulador.html)** para practicar con escenas y canales de ejemplo.
+- **[Documentación técnica](https://kellyreyespro.github.io/OBS-MANAGER/documentacion.html)** con arquitectura, flujo de operación y referencias.
+- **[Aplicación de Windows](https://github.com/ioseluiz/obs_manager/releases)** desde el repositorio compartido de la aplicación.
+
+## Abrir o descargar la guía
 
 - **[Abrir la página de inicio y descargas](https://kellyreyespro.github.io/OBS-MANAGER/)**
 - **[Descargar el PDF de la edición anterior](https://kellyreyespro.github.io/OBS-MANAGER/guia/Manual_OBS_Completo.pdf)**: incluye un enlace y un código QR al manual HTML.
 - **[Descargar el HTML actualizado (ZIP)](https://github.com/kellyreyespro/OBS-MANAGER/archive/refs/heads/main.zip)**: HTML, imágenes y recursos.
-- **[Consultar el manual interactivo](https://kellyreyespro.github.io/OBS-MANAGER/manual/)**
 
 Para consultar el paquete sin conexión, **extraiga todos los archivos del ZIP** y abra `manual/index.html`. Los enlaces externos y el QR necesitan internet.
 
@@ -18,6 +24,8 @@ Para consultar el paquete sin conexión, **extraiga todos los archivos del ZIP**
 |---|---|
 | [`manual/`](manual/) | Manual interactivo: abra `manual/index.html` |
 | [`manual/imagenes/`](manual/imagenes/) | Capturas de la guía, ordenadas por tema |
+| [`simulador.html`](simulador.html) | Demostración local en JavaScript con conexión, escenas, rotación y emisión simuladas |
+| [`documentacion.html`](documentacion.html) | Arquitectura, instalación, operación y referencias al código fuente |
 | [`guia/`](guia/) | Edición anterior en [PDF](guia/Manual_OBS_Completo.pdf) y [Word](guia/Guia_OBS_AutomationManager_v2.2.3_Mejorada.docx) |
 
 ## Cómo verlo
@@ -59,4 +67,3 @@ Publique también los archivos generados `guia/Manual_OBS_Completo.pdf` y `desca
 - Guía original v2.2.3: trabajo en equipo de la División INI, presentado por Kelly Reyes.
 - OBS Automation Manager: [ioseluiz/obs_manager](https://github.com/ioseluiz/obs_manager). OBS Studio: [obsproject.com](https://obsproject.com).
 - Imágenes satelitales de los mapas: Esri World Imagery (Vantor, Earthstar Geographics y comunidad GIS).
-

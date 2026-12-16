@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Arquitectura y puesta en servicio de OBS Automation Manager 2.2.3 para televisión digital INI.">
+  <title>Documentación técnica · OBS Automation Manager</title>
+  <link rel="icon" href="manual/assets/img/favicon.svg" type="image/svg+xml">
+  <style>
+    :root{font:16px/1.65 system-ui,sans-serif;color:#142d40;background:#f3f6f8}*{box-sizing:border-box}body{margin:0}a{color:#135386;text-underline-offset:3px}a:focus-visible{outline:3px solid #b86911;outline-offset:4px}.page{width:min(100% - 36px,980px);margin:auto}header{background:#112f49;color:white;padding:26px 0 38px}header a{color:#d5f1ff}.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 23px}.top img{width:116px}.top nav{display:flex;gap:14px;flex-wrap:wrap}h1{font-size:clamp(2rem,6vw,3.25rem);line-height:1.15;letter-spacing:-.025em;margin:27px 0 10px}header p{max-width:66ch;margin:0;color:#dbe9f3}main{padding:20px 0 36px}main nav{display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 0 18px}section{background:white;border:1px solid #d8e4ec;border-radius:12px;padding:clamp(17px,4vw,31px);margin-bottom:15px;scroll-margin-top:15px}h2{line-height:1.23;margin:0 0 13px}h3{font-size:1.04rem;margin:19px 0 5px}p{margin:0 0 12px}ul,ol{padding-left:1.4rem}li{margin-bottom:6px}.table{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:8px 10px;border-bottom:1px solid #dbe5ed;vertical-align:top}th{background:#edf4fa}code{background:#eff4f8;border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}.note{margin:15px 0 0;border-left:4px solid #288978;padding:8px 12px;background:#eef7f4}.links{display:flex;flex-wrap:wrap;gap:12px 18px}footer{padding:0 0 30px;color:#4a6578;font-size:.87rem}
+  </style>
+</head>
+<body>
+<header><div class="page">
+  <div class="top">
+    <a href="./"><img src="manual/assets/img/logo-acp-blanco.png" alt="Canal de Panamá · Inicio del sitio" width="116"></a>
+    <nav aria-label="Sitio"><a href="./">Inicio</a><a href="manual/">Manual HTML</a><a href="simulador.html">Simulador</a></nav>
+  </div>
+  <h1>Documentación técnica</h1>
+  <p>OBS Automation Manager 2.2.3 centraliza la programación y distribución de contenido a las pantallas de televisión digital de la División de Ingeniería.</p>
+</div></header>
+<main class="page">
+  <nav aria-label="Secciones"><a href="#arquitectura">Arquitectura</a><a href="#instalacion">Instalación</a><a href="#operacion">Operación</a><a href="#diagnostico">Diagnóstico</a><a href="#continuidad">Continuidad</a><a href="#fuentes">Fuentes</a></nav>
+  <section id="arquitectura">
+    <h2>Arquitectura y recorrido de la señal</h2>
+    <p>La aplicación de escritorio usa Python, PyQt6 y SQLite. Manager envía órdenes de control por WebSocket a OBS Studio. OBS compone el video y el audio y, mediante Source Record, emite un flujo UDP por canal. La cajilla IPTV recibe el flujo asignado por la red y lo entrega al televisor.</p>
+    <div class="table"><table><thead><tr><th scope="col">Componente</th><th scope="col">Responsabilidad</th></tr></thead><tbody>
+      <tr><th scope="row">Manager</th><td>Organiza escenas, listas de reproducción, horarios, canales, calendarios y contadores. Consulta el estado de OBS.</td></tr>
+      <tr><th scope="row">OBS Studio</th><td>Carga fuentes y prepara el video y el audio. Su servidor WebSocket recibe las órdenes de Manager.</td></tr>
+      <tr><th scope="row">Source Record</th><td>Emite cada salida de canal con los parámetros configurados para ese destino.</td></tr>
+      <tr><th scope="row">Red y cajilla IPTV</th><td>Transportan y reciben el flujo UDP asignado para mostrarlo en el televisor. El modo multicast permite distribuir un flujo a varios receptores.</td></tr>
+    </tbody></table></div>
+    <p class="note">En el código, <code>models/</code> contiene la lógica de datos y el cliente OBS, <code>views/</code> contiene la interfaz, <code>controllers/</code> coordina los módulos y <code>core/</code> concentra la base de datos, la conexión, el registro y la importación o exportación.</p>
+  </section>
+  <section id="instalacion">
+    <h2>Instalación y primera conexión</h2>
+    <ol>
+      <li>Solicita OBS Studio mediante el procedimiento de Canal Desk de la División y coordina con Redes los destinos de los canales. La guía toma como mínimo OBS Studio 28 para el servidor WebSocket integrado.</li>
+      <li>Obtén el instalador de Windows de la versión que corresponda al entorno y habilita Source Record siguiendo la guía. Para OBS portable o remoto, el repositorio de la app explica cómo instalar o exportar el complemento.</li>
+      <li>En OBS Studio, abre <strong>Herramientas → Ajustes del servidor WebSocket</strong>. Habilita el servidor y su autenticación. Confirma el puerto configurado, que por defecto es <strong>4455</strong>.</li>
+      <li>En <strong>Manager → Ajustes → Conexión WebSocket</strong>, indica el host, puerto y contraseña autorizados. Si ambos programas corren en el mismo equipo, el host de ejemplo es <code>127.0.0.1</code>. Pulsa <strong>Probar conexión</strong> y guarda si la prueba responde.</li>
+    </ol>
+    <p class="links"><a href="https://github.com/ioseluiz/obs_manager/releases">Versiones e instaladores</a><a href="https://obsproject.com/kb/remote-control-guide">Guía oficial de WebSocket</a></p>
+  </section>
+  <section id="operacion">
+    <h2>De la escena al televisor</h2>
+    <ol>
+      <li>En <strong>Biblioteca de Escenas</strong>, crea una escena de imagen, video o URL y revisa sus tiempos y ajustes de reproducción.</li>
+      <li>En <strong>Producción</strong>, crea o selecciona un canal. Configura allí el grupo o la IP de destino, el puerto y los valores de TTL y <code>pkt_size</code> asignados cuando correspondan.</li>
+      <li>Agrega las escenas a la lista del canal. Usa <strong>Transmitir</strong> para habilitar la salida UDP y <strong>Play</strong> para iniciar la rotación del canal.</li>
+      <li>En el receptor autorizado, selecciona el flujo asignado. Comprueba imagen y audio en el televisor y verifica al menos un cambio de escena.</li>
+    </ol>
+    <div class="table"><table><thead><tr><th scope="col">Módulo</th><th scope="col">Uso</th></tr></thead><tbody>
+      <tr><th scope="row">Inicio</th><td>Comprueba la conexión, el estado de OBS y las vistas previas de canales.</td></tr>
+      <tr><th scope="row">Biblioteca de Escenas</th><td>Prepara contenido reutilizable. Los videos admiten bucle y ajustes de audio. Las escenas web admiten refresco y, donde se configure, persistencia de sesión.</td></tr>
+      <tr><th scope="row">Producción</th><td>Arma la lista por canal, activa la salida, pausa o navega por la rotación y consulta el diagnóstico.</td></tr>
+      <tr><th scope="row">Calendario de Cumpleaños</th><td>Usa un fondo y un marcador ajustado para construir la escena del calendario y señalar el día.</td></tr>
+      <tr><th scope="row">Contadores</th><td>Crea una cuenta hacia una fecha y actualiza el texto de su escena.</td></tr>
+      <tr><th scope="row">Ajustes y Logs</th><td>Configura la conexión y sus componentes. Revisa eventos de conexión, rotación y errores.</td></tr>
+    </tbody></table></div>
+  </section>
+  <section id="diagnostico">
+    <h2>Diagnóstico rápido</h2>
+    <dl>
+      <dt><strong>La cajilla muestra pantalla negra</strong></dt><dd>En Producción, selecciona el canal y verifica que <strong>Transmitir</strong> esté activo. Confirma la escena y compara el destino UDP configurado con el del receptor.</dd>
+      <dt><strong>Manager no conecta con OBS</strong></dt><dd>Comprueba que OBS esté abierto y que el servidor WebSocket, el host, el puerto y la autenticación coincidan con la configuración autorizada.</dd>
+      <dt><strong>Hay imagen, pero falta audio</strong></dt><dd>Revisa los medidores del mezclador de OBS, el silencio de la fuente y la salida de audio del receptor y del televisor.</dd>
+      <dt><strong>Se pierde el video al cerrar Manager</strong></dt><dd>Confirma el estado de Autopilot v2 y que el script Lua del servidor esté actualizado para el control de videos de la versión instalada.</dd>
+    </dl>
+    <p><a href="manual/">Abrir las guías de diagnóstico y los pasos ilustrados</a></p>
+  </section>
+  <section id="continuidad">
+    <h2>Continuidad y mantenimiento</h2>
+    <p>Source Record habilita las salidas independientes. Autopilot v2 es un script Lua que se registra en OBS Studio y puede conservar las rotaciones configuradas al cerrar la aplicación de escritorio. La puesta en marcha requiere instalar el script y probar la continuidad con una salida de prueba.</p>
+    <p>Al agregar canales, calibra la capacidad del equipo según el encoder y el perfil de cada salida. Mantén una copia autorizada de la configuración y consulta Logs en caso de incidencias.</p>
+    <p><a href="https://github.com/ioseluiz/obs_manager#readme">Consultar el repositorio de la aplicación para instalación avanzada, calibración y Autopilot</a></p>
+  </section>
+  <section id="fuentes">
+    <h2>Fuentes y materiales</h2>
+    <ul>
+      <li>Guía de configuración y operación v2.2.3. Trabajo en equipo de la División INI, presentado por Kelly Reyes. <a href="manual/">Consultar el manual HTML</a>.</li>
+      <li>Código e instalador de OBS Automation Manager. <a href="https://github.com/ioseluiz/obs_manager">Repositorio compartido de la aplicación</a>.</li>
+      <li>Configuración de control remoto de OBS Studio. <a href="https://obsproject.com/kb/remote-control-guide">Documentación oficial de OBS</a>.</li>
+    </ul>
+  </section>
+</main>
+<footer class="page">División de Ingeniería · Televisión digital INI · <a href="./">Volver al inicio</a></footer>
+</body>
+</html>
