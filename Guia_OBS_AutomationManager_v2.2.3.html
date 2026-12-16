@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guía principal de OBS Automation Manager 2.2.3</title>
+<meta name="description" content="Guía de configuración y operación de la televisión digital INI. Edición pública de la guía de entrega de OBS Automation Manager 2.2.3.">
+<link rel="icon" href="manual/assets/img/favicon.svg" type="image/svg+xml">
+<style>
+:root{font:16px/1.65 system-ui,sans-serif;color:#153049;background:#f1f5f8}
+*{box-sizing:border-box}body{margin:0}a{color:#135b90;text-underline-offset:3px}a:focus-visible{outline:3px solid #d18120;outline-offset:4px}
+.wrap{max-width:1180px;margin:auto;padding:0 24px}header{background:#102f48;color:white;padding:24px 0 38px}header img{display:block;width:120px;height:auto;margin-bottom:18px}header a{color:#daeefe}
+nav{display:flex;flex-wrap:wrap;gap:10px 21px}h1{max-width:760px;font-size:clamp(1.85rem,5vw,3.15rem);line-height:1.12;letter-spacing:-.035em;margin:23px 0 13px}
+header p{color:#d9e7f2;margin:0 0 12px}.access{margin-top:17px}.access a{display:inline-block;padding:8px 14px;border-radius:7px;background:#a5edd5;color:#153a36;font-weight:700;text-decoration:none}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:25px;align-items:start;padding-top:24px;padding-bottom:42px}
+.toc,article{background:white;border:1px solid #d9e3eb;border-radius:12px}.toc{padding:16px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto}.toc h2{font-size:1rem;margin:0}.toc ul{list-style:none;padding:0;margin:10px 0 0}.toc li+li{margin-top:7px}.toc a{font-size:.86rem}
+article{padding:clamp(15px,4vw,38px)}article h2{font-size:1.45rem;line-height:1.22;margin:30px 0 12px;scroll-margin-top:15px}article h2:first-child{margin-top:0}h3{font-size:1.12rem;margin:21px 0 7px}p{margin:0 0 13px}.step{padding-left:12px;border-left:2px solid #e1edf5}.note,.withheld{padding:10px 13px;background:#edf5f8;border-radius:5px;color:#3b5668}
+figure{margin:18px 0 23px;padding:14px;border:1px solid #dfe8ef;border-radius:8px}figure img{display:block;max-width:100%;max-height:460px;object-fit:contain;margin:auto}figcaption{font-size:.83rem;color:#476277;margin-top:9px}.withheld{margin:0}.table{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{border:1px solid #d9e3eb;padding:7px 9px;text-align:left}th{background:#eaf2f8}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.toc{position:static}.wrap{padding-left:14px;padding-right:14px}}
+@media print{header{background:white;color:#142d40;padding:0 0 15px}header img,header nav,.access,.toc{display:none}header p{color:inherit}.layout{display:block}article{border:0;padding:0}.wrap{max-width:none;padding:0}figure{break-inside:avoid}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<img src="manual/assets/img/logo-acp-blanco.png" alt="Canal de Panamá" width="120">
+<nav aria-label="Recursos de OBS Manager"><a href="./">Inicio del portal</a><a href="documentacion.html">Ficha técnica</a><a href="manual/">Manual interactivo</a><a href="manual/#/diagnostico">Solución de problemas</a></nav>
+<h1>Manual de configuración y operación para la transmisión de televisión digital INI</h1>
+<p>OBS Automation Manager 2.2.3 · Trabajo en equipo por la División INI · Presentado por Kelly Reyes</p>
+<p>Edición pública de la guía de entrega, con valores de acceso y capturas internas reservados.</p>
+<p class="access"><a href="Guia_OBS_AutomationManager_v2.2.3_publica.docx" download>Descargar edición pública en Word</a></p>
+</div></header>
+<main class="wrap layout">
+<aside class="toc" aria-label="Índice de la guía"><h2>Contenido</h2><ul><li><a href="#seccion-108">Configuración de OBS Automation Manager</a></li><li><a href="#seccion-118">Instrucciones para la conexión entre las dos aplicaciones</a></li><li><a href="#seccion-119">Configuración del servidor WebSocket en OBS Studio</a></li><li><a href="#seccion-137">Calibración de capacidad</a></li><li><a href="#seccion-139">Uso de OBS Automation Manager</a></li><li><a href="#seccion-165">2. Crear y operar canales en Producción</a></li><li><a href="#seccion-194">Contadores para eventos</a></li><li><a href="#seccion-197">Recepción y prueba en la cajilla IPTV</a></li><li><a href="#seccion-215">Ubicación principal y posibles ubicaciones</a></li></ul></aside>
+<article aria-label="Guía principal">
+<p><strong>Introducción</strong></p>
+<p>Este manual explica paso a paso cómo instalar, configurar y operar el sistema de televisión digital de la División de Ingeniería del Canal de Panamá. El sistema permite distribuir avisos, videos y otros contenidos informativos a las pantallas de la División, así como actualizar la programación de cada canal desde el equipo emisor.</p>
+<p>Como parte de la modernización del circuito, la División pasó de operar equipos Raspberry Pi mediante scripts ejecutados manualmente y conexiones de escritorio remoto (VNC) a un sistema centralizado de IPTV. En el sistema actual, OBS Studio prepara el video y el audio, y la señal se distribuye por la red local mediante UDP multicast. Las cajillas IPTV reciben el canal asignado y lo muestran en los televisores. Para la salida manual desde OBS Studio, la guía documenta el perfil FFmpeg con contenedor MPEG-TS, video MPEG-2 y audio MP2.</p>
+<p>OBS Automation Manager 2.2.3 se conecta a OBS Studio mediante WebSocket y permite administrar desde una misma aplicación lo que se muestra en cada canal. Con el complemento Source Record, el equipo puede emitir canales independientes, cada uno con su propia lista de reproducción y su dirección multicast asignada. Desde la aplicación se puede programar la rotación de afiches, videos y páginas web, además de gestionar el calendario de cumpleaños y los contadores regresivos.</p>
+<p>La guía sigue el orden de una puesta en servicio. Empieza con la solicitud de OBS Studio, los datos de red y las cajillas IPTV. Después explica la instalación y configuración de ambos programas, la conexión entre ellos y la creación del primer canal. El proceso termina con la configuración de la cajilla y la comprobación de imagen y audio en el televisor. También se indica cómo estimar cuántos canales puede emitir el equipo de forma simultánea cuando se necesita ampliar el servicio.</p>
+<p><strong>Procedimiento de petición, instalación y configuración</strong></p>
+<p><strong>Solicitud de OBS Studio y datos de red</strong></p>
+<p>Si el equipo emisor requiere OBS Studio, inicie la solicitud en el portal interno del Canal de Panamá. Para Manager 2.2.3 se requiere OBS Studio 28.0 o posterior.</p>
+<p class="step"><strong>1.</strong> Ingrese al portal interno del Canal de Panamá.</p>
+<p class="step"><strong>2.</strong> Ubique <strong>Apps más usadas</strong> e ingrese a <strong>Canal Desk → TecDesk</strong> (Imagen #1).</p>
+<p class="step"><strong>3.</strong> Seleccione <strong>Explorar catálogo</strong> o <strong>Necesito algo</strong> y abra <strong>Administración de activos – Hardware y software</strong>.</p>
+<p class="step"><strong>4.</strong> Complete el formulario con <strong>Instalación/asignación de software autorizado</strong> y escriba OBS Studio en Aplicación a instalar. Indique el solicitante, el aprobador y el código del equipo. Justifique el uso para televisión digital, envíe la solicitud y conserve el número para el seguimiento por correo (Imagen #2).</p>
+<figure><p class="withheld">Captura de referencia reservada. Siga los pasos escritos en esta guía.</p><figcaption>Imagen #1. Ruta en Canal Desk para solicitar la instalación de un software.</figcaption></figure>
+<figure><p class="withheld">Captura de referencia reservada. Siga los pasos escritos en esta guía.</p><figcaption>Imagen #2. Opciones y detalles del formulario de solicitud de OBS Studio.</figcaption></figure>
+<p><strong>Seguimiento de la solicitud</strong></p>
+<p>Revise el correo de confirmación. Servicios de Telecomunicaciones (TDNT-ST) puede pedir nuevamente el código de la máquina antes de instalar OBS Studio. Coordine con Redes la IP del equipo emisor y el destino UDP de cada canal. Indique cuántos canales distintos necesita y en qué edificios se recibirán.</p>
+<figure><p class="withheld">Captura de referencia reservada. Siga los pasos escritos en esta guía.</p></figure>
+<p>Imagen #3. Ejemplo de una solicitud de software registrada en Canal Desk.</p>
+<p><strong>Solicitud para obtener la cajilla IPTV</strong></p>
+<p>1. En el catálogo de Canal Desk → TecDesk, abra Electrónica y Telecomunicaciones → Cable TV (Imagen #4).</p>
+<p>2. Elija Cajas de IPTV como subcategoría y Instalación como tipo de solicitud. Complete el área geográfica y la ubicación (Imagen #5).</p>
+<p>3. Indique el edificio o piso, la cantidad de cajillas y el contacto. Confirme si el punto cuenta con televisor, HDMI, alimentación y conexión Ethernet habilitada.</p>
+<p>4. Envíe la solicitud y coordine la entrega y la instalación.</p>
+<figure><img src="manual/imagenes/02_Solicitudes_CanalDesk/OBS_005_Acceso_Cable_TV_Electronica_Telecomunicaciones.png" alt="Captura ilustrativa de la guía" loading="lazy"></figure>
+<p>Imagen #4. Acceso a la solicitud de la cajilla en Electrónica y Telecomunicaciones.</p>
+<figure><p class="withheld">Captura de referencia reservada. Siga los pasos escritos en esta guía.</p></figure>
+<p>Imagen #5. Formulario de solicitud de la cajilla IPTV.</p>
+<p><strong>Instalación de OBS Studio</strong></p>
+<p>1. Espere la confirmación de instalación remota de Servicios de Telecomunicaciones. Si soporte autoriza la instalación directa, use la descarga oficial de OBS Studio para Windows y complete el asistente.</p>
+<p><a href="https://obsproject.com/download">Descargar OBS Studio desde el sitio oficial</a></p>
+<p>2. Abra OBS Studio desde Inicio de Windows. En Ayuda → Acerca de, compruebe la versión. OBS Studio 28 o posterior incluye WebSocket.</p>
+<p>3. Verifique que estén visibles los paneles Escenas, Fuentes, Mezclador de audio y Controles.</p>
+<p><strong>Descarga e instalación de OBS Automation Manager</strong></p>
+<p>1. En Google Chrome, ingrese al repositorio <a href="https://github.com/ioseluiz/obs_manager.git">ioseluiz/obs_manager</a> en GitHub.</p>
+<p>2. Diríjase a Releases (Versiones) en la barra lateral derecha. Abra la publicación v2.2.3.</p>
+<p>3. En Assets (Activos), descargue <a href="https://github.com/ioseluiz/obs_manager/releases/download/v2.2.3/OBS_Automation_Manager_Setup_v2.2.3.exe">OBS_Automation_Manager_Setup_v2.2.3.exe</a>. Esta es la versión de Manager que se conecta por WebSocket a OBS Studio en esta guía.</p>
+<figure><img src="manual/imagenes/03_Instalacion_Manager/OBS_007_Publicacion_v223_GitHub_Releases.png" alt="Captura ilustrativa de la guía" loading="lazy"></figure>
+<p>Publicación v2.2.3 en Releases.</p>
+<figure><img src="manual/imagenes/03_Instalacion_Manager/OBS_008_Instalador_Seccion_Activos_Assets.png" alt="Captura ilustrativa de la guía" loading="lazy"></figure>
+<p>Instalador en la sección Assets de GitHub.</p>
+<p><strong>Nota de resolución de problemas</strong></p>
+<p>Si Windows bloquea el archivo descargado, solicite a soporte que compruebe el instalador y autorice su ejecución en el equipo institucional. Una vez autorizado, desbloquee ese archivo desde sus propiedades.</p>
+<p>a. Haga clic derecho en el instalador y seleccione Propiedades.</p>
+<p>b. En la pestaña General, busque Seguridad y marque Desbloquear.</p>
+<p>c. Seleccione Aplicar y después Aceptar.</p>
+<p>d. Haga doble clic en el archivo para iniciar el asistente de instalación.</p>
+<figure><p class="withheld">Captura de referencia reservada. Siga los pasos escritos en esta guía.</p></figure>
+<p>Imagen #6. Propiedades del instalador v2.2.3 con Desbloquear marcado.</p>
+<p><strong>Ejecutar el instalador y verificar Source Record</strong></p>
+<p>4. Cierre OBS Studio y Manager si están abiertos. Ejecute el instalador de Manager y siga el asistente hasta Seleccione las Tareas Adicionales.</p>
+<p>5. Mantenga marcada Instalar el plugin Source Record en OBS Studio. El complemento incluido permite emitir los canales independientes de la versión 2.2.3.</p>
+<p>6. Pulse Siguiente, complete la instalación y vuelva a abrir OBS Studio.</p>
+<figure><img src="manual/imagenes/03_Instalacion_Manager/OBS_010_Asistente_Instalar_Plugin_Source_Record_Seleccionado.png" alt="Captura ilustrativa de la guía" loading="lazy"></figure>
+<p>Asistente v2.2.3 con la instalación del plugin Source Record seleccionada.</p>
+<p>Para verificarlo, haga clic derecho en una escena de OBS Studio, abra Filtros y seleccione Añadir. Busque Source Record. Para un OBS instalado en otro equipo, exporte el paquete desde Ajustes → Plugin Source Record → Exportar paquete en Manager y siga las instrucciones en el equipo emisor.</p>
+<p><strong>Configuración de salida y red en OBS Studio</strong></p>
+<p>El perfil FFmpeg de esta sección permite enviar la señal manual de OBS al circuito IPTV. Para la emisión por canal desde Producción, Manager utiliza el filtro Source Record de cada canal.</p>
+<p>Acceso a los ajustes generales de OBS</p>
+<p>1. En OBS Studio, abra File (Archivo) → Settings (Ajustes).</p>
+<figure><img src="manual/imagenes/04_Configuracion_OBS/OBS_011_Menu_File_Opcion_Settings.png" alt="Captura ilustrativa de la guía" loading="lazy"></figure>
+<p>Imagen #7. Menú File con la opción Settings.</p>
+<p>Configuración del flujo UDP multicast</p>
+<p>1. Abra Output (Salida) en el panel izquierdo.</p>
+<p>2. Cambie Modo de salida de Simple a Avanzado.</p>
+<p>3. Seleccione la pestaña Recording (Grabación).</p>
+<p>4. En Type (Tipo), seleccione Salida personalizada (FFmpeg).</p>
+<h3 id="seccion-88">Configuración de salida por canal</h3>
+<p>En la versión 2.2.3, configure la IP y el puerto asignado por Redes en la <strong>URL de destino</strong> de cada canal, en <strong>Producción</strong> de OBS Automation Manager.</p>
+<p>Los pasos de FFmpeg de la página anterior corresponden a la salida manual de la versión anterior.</p>
+<figure><p class="withheld">Captura de referencia reservada. Siga los pasos escritos en esta guía.</p><figcaption>Imagen #8. Configuración manual de salida FFmpeg en OBS Studio.</figcaption></figure>
+<h3 id="seccion-93">Autopilot v2</h3>
+<p>Mantiene la rotación de los canales en OBS Studio si se cierra el Manager o se pierde la conexión. En la versión 2.2.3, el script se recarga automáticamente al actualizarse.</p>
+<p><a href="https://github.com/ioseluiz/obs_manager/releases">GitHub Releases</a> · <a href="https://github.com/ioseluiz/obs_manager/actions">GitHub Actions</a></p>
+<h3 id="seccion-96">Ajustes de audio y video</h3>
+<p>En Ajustes → Audio, deshabilite las entradas globales de micrófono y audio de escritorio. En las Propiedades avanzadas de audio del Mezclador, confirme que la fuente multimedia utilice la pista 1.</p>
+<figure><img src="manual/imagenes/04_Configuracion_OBS/OBS_013_Dispositivos_Audio_Global_Deshabilitados.png" alt="Imagen #9. Dispositivos de audio global deshabilitados en OBS Studio." loading="lazy"><figcaption>Imagen #9. Dispositivos de audio global deshabilitados en OBS Studio.</figcaption></figure>
+<p>En Ajustes → Video, compruebe el lienzo y la salida. Para Full HD horizontal, use 1920 × 1080 px. La captura muestra 60 fps. Use la frecuencia compatible con el receptor.</p>
+<figure><img src="manual/imagenes/04_Configuracion_OBS/OBS_014_Resolucion_Lienzo_Salida_Video.png" alt="Imagen #10. Resolución del lienzo y de la salida de video." loading="lazy"><figcaption>Imagen #10. Resolución del lienzo y de la salida de video.</figcaption></figure>
+<p>Para probar la salida manual con FFmpeg, lleve la escena a Programa, pulse Iniciar grabación y compruebe la imagen y el audio. Para un canal de Manager, use Transmitir en Producción.</p>
+<h2 id="seccion-108">Configuración de OBS Automation Manager</h2>
+<p>Abra Manager 2.2.3. En Inicio se muestran el estado de OBS, los canales activos, las escenas programadas y la vista previa de cada canal. La barra lateral permite abrir Biblioteca de Escenas, Producción, Calendario de Cumpleaños, Contadores y Logs.</p>
+<figure><img src="manual/imagenes/05_Conexion_WebSocket/OBS_015_Campos_WebSocket_Lanzamiento_Automatico_Ajustes.png" alt="Imagen #11. Pantalla de Inicio de Manager 2.2.3 con el estado de OBS y la vista previa por canal." loading="lazy"><figcaption>Imagen #11. Pantalla de Inicio de Manager 2.2.3 con el estado de OBS y la vista previa por canal.</figcaption></figure>
+<p class="step"><strong>1.</strong> Abra <strong>Ajustes</strong> y localice <strong>Conexión WebSocket</strong> para identificar los campos Host / IP, Puerto y Contraseña. La sección de conexión indica dónde obtenerlos.</p>
+<p class="step"><strong>2.</strong> Si OBS Studio está instalado en el mismo equipo y desea que Manager lo inicie, revise la opción de lanzamiento automático. Seleccione o autodetecte <strong>obs64.exe</strong> y marque <strong>Abrir OBS automáticamente si no está corriendo</strong>.</p>
+<figure><img src="manual/imagenes/05_Conexion_WebSocket/OBS_016_Menu_Tools_WebSocket_Server_Settings.png" alt="Campos de WebSocket y de lanzamiento automático en Ajustes de Manager." loading="lazy"><figcaption>Campos de WebSocket y de lanzamiento automático en Ajustes de Manager.</figcaption></figure>
+<p class="step"><strong>3.</strong> Confirme en el equipo emisor que <strong>Source Record</strong> esté instalado. Luego siga las instrucciones de conexión para comprobar que Manager puede comunicarse con OBS Studio.</p>
+<p class="note">Al actualizar desde v1.x, el asistente puede reunir las escenas anteriores en un Canal Legacy. Administre las listas por canal desde Producción.</p>
+<h2 id="seccion-118">Instrucciones para la conexión entre las dos aplicaciones</h2>
+<h3 id="seccion-119">Configuración del servidor WebSocket en OBS Studio</h3>
+<p class="step"><strong>1.</strong> Abra OBS Studio y OBS Automation Manager en los equipos correspondientes.</p>
+<p class="step"><strong>2.</strong> En OBS Studio, abra <strong>Tools (Herramientas)</strong>.</p>
+<p class="step"><strong>3.</strong> Seleccione <strong>WebSocket Server Settings (Ajustes del servidor WebSocket)</strong>.</p>
+<figure><img src="manual/imagenes/05_Conexion_WebSocket/OBS_017_Ajustes_Servidor_WebSocket_Autenticacion.png" alt="Imagen #12. Herramientas y acceso a los ajustes del servidor WebSocket." loading="lazy"><figcaption>Imagen #12. Herramientas y acceso a los ajustes del servidor WebSocket.</figcaption></figure>
+<p class="step"><strong>4.</strong> Marque <strong>Habilitar servidor WebSocket</strong> y <strong>Habilitar autenticación</strong>. Confirme el puerto TCP, 4455 de forma predeterminada, y pulse Aplicar.</p>
+<figure><img src="manual/imagenes/05_Conexion_WebSocket/OBS_018_Informacion_Conexion_Valores_Sensibles_Cubiertos.png" alt="Imagen #13. Ventana de ajustes del servidor WebSocket con la autenticación habilitada." loading="lazy"><figcaption>Imagen #13. Ventana de ajustes del servidor WebSocket con la autenticación habilitada.</figcaption></figure>
+<h3 id="seccion-128">Vincular OBS Automation Manager con OBS Studio</h3>
+<p class="step"><strong>5.</strong> Seleccione <strong>Mostrar información de conexión</strong> y consulte el puerto y la contraseña. Si Manager está en otro equipo, consulte también la IP del equipo que ejecuta OBS.</p>
+<figure><img src="manual/imagenes/05_Conexion_WebSocket/OBS_019_Estado_Conexion_OK.png" alt="Imagen #14. Información de conexión de OBS Studio con los valores sensibles cubiertos." loading="lazy"><figcaption>Imagen #14. Información de conexión de OBS Studio con los valores sensibles cubiertos.</figcaption></figure>
+<p class="step"><strong>6.</strong> En Manager, abra <strong>Ajustes → Conexión WebSocket</strong>. En <strong>Host / IP</strong> escriba 127.0.0.1 o localhost si ambos programas están en la misma computadora. Si OBS está en otro equipo, escriba la IP de ese equipo asignada por Redes.</p>
+<p class="step"><strong>7.</strong> Escriba el puerto y la contraseña del servidor. Pulse <strong>Probar conexión</strong> y luego <strong>Guardar y Conectar</strong>. En Inicio, compruebe que el estado sea <strong>OK</strong>.</p>
+<figure><img src="manual/imagenes/06_Manager_Inicio/OBS_020_Pantalla_Inicio_Manager_223.png" alt="Imagen #15. Ejemplo de conexión confirmada con OBS Studio 33.0.1." loading="lazy"><figcaption>Imagen #15. Ejemplo de conexión confirmada con OBS Studio 33.0.1.</figcaption></figure>
+<p>Si no conecta, compruebe que OBS esté abierto, que el servidor WebSocket esté habilitado y que coincidan el host, el puerto y la contraseña. Si OBS está en otro equipo, coordine con Redes el acceso TCP.</p>
+<h3 id="seccion-137">Calibración de capacidad</h3>
+<p>Con OBS conectado, ejecute la calibración si necesita estimar cuántos canales simultáneos soporta el equipo emisor según el codificador. Si Manager pregunta <strong>¿Calibrar ahora?</strong>, puede iniciar la prueba allí. También está disponible en <strong>Ajustes → Calibración de capacidad → Re-calibrar este equipo</strong>. Para operar dos canales a la vez, compruebe que el codificador elegido admita esa carga.</p>
+<h2 id="seccion-139">Uso de OBS Automation Manager</h2>
+<h3 id="seccion-140">1. Crear escenas en Biblioteca de Escenas</h3>
+<p>Con OBS Studio conectado, use la Biblioteca de Escenas para preparar el contenido que luego agregará a la lista de cada canal. Puede reutilizar una misma escena en varios canales.</p>
+<figure><img src="manual/imagenes/07_Biblioteca_Escenas/OBS_021_Biblioteca_Escenas_Controles.png" alt="Controles de la Biblioteca de Escenas para agregar, editar y ordenar contenido." loading="lazy"><figcaption>Controles de la Biblioteca de Escenas para agregar, editar y ordenar contenido.</figcaption></figure>
+<p class="step"><strong>1.</strong> Abra <strong>Biblioteca de Escenas → Agregar Nueva Escena</strong>. Escriba un nombre que permita reconocer el contenido al armar la lista del canal.</p>
+<p class="step"><strong>2.</strong> Elija <strong>Archivo local</strong> para imagen o video, o <strong>URL / Dashboard</strong> para una página web. Al usar archivos, compruebe que la ruta pueda abrirse desde la computadora que ejecuta OBS.</p>
+<p class="step"><strong>3.</strong> Defina la <strong>Duración (seg)</strong>, los <strong>Días activos</strong> y, si hace falta, <strong>Solo entre horas</strong>. Guarde la escena para añadirla después a la lista del canal.</p>
+<h3 id="seccion-147">Ajustes de la imagen y el contenido</h3>
+<p>• <strong>Formato horizontal Full HD</strong>. Diseñar a 1920 × 1080 px y en proporción 16:9. Mantener títulos y elementos importantes alejados del borde.</p>
+<p>• <strong>Zoom y posición</strong>. Partir de 100 %. Usar Zoom, Pan X (horizontal) y Pan Y (vertical) para centrar. Revisar el encuadre en el televisor.</p>
+<p>• <strong>Fuente web</strong>. Partir de 1920 × 1080 px y 30 fps en un lienzo Full HD. Activar Mantener sesión activa si el tablero requiere acceso.</p>
+<p>• <strong>Archivo de video</strong>. Ajustar duración, bucle, reinicio, volumen y silencio. Usar Detectar duración cuando deba verse completo.</p>
+<h3 id="seccion-152">Imágenes, videos y páginas web</h3>
+<h3 id="seccion-153">Imagen o video desde un archivo local</h3>
+<p class="step"><strong>1.</strong> Cree la escena con el mismo procedimiento de la Biblioteca. Elija <strong>Archivo local → Buscar</strong> y seleccione la imagen o el video desde una ruta accesible para OBS.</p>
+<p class="step"><strong>2.</strong> Para video, use <strong>Loop</strong> si debe repetirse y <strong>Restart</strong> si debe empezar cada vez que se activa la escena. Ajuste <strong>Mute</strong>, el volumen y el segundo de inicio según el material. Guarde y revise audio e imagen.</p>
+<figure><img src="manual/imagenes/07_Biblioteca_Escenas/OBS_022_Escena_Archivo_Local_Controles_Video.png" alt="Selección de un archivo local y controles de reproducción del video." loading="lazy"><figcaption>Selección de un archivo local y controles de reproducción del video.</figcaption></figure>
+<p class="note"><strong>Si el video no aparece en la primera prueba. </strong>Abra OBS Studio, busque la escena del video en <strong>Escenas</strong> y selecciónela. Si usa Modo Estudio, pulse <strong>Transición</strong> para llevarla de <strong>Vista previa</strong> a <strong>Programa</strong> y comprobarla. La salida del canal se activa con <strong>Transmitir</strong> en Producción de Manager.</p>
+<h3 id="seccion-159">Página web o dashboard</h3>
+<p class="step"><strong>1.</strong> Seleccione <strong>URL / Dashboard</strong> y pegue el enlace completo. Ajuste el ancho, el alto y los FPS de la fuente de navegador.</p>
+<p class="step"><strong>2.</strong> Si el tablero requiere autenticación, active <strong>Mantener sesión activa</strong>. En el OBS del equipo emisor, seleccione la fuente web y pulse <strong>Interactuar</strong> para ingresar con la cuenta autorizada.</p>
+<p class="step"><strong>3.</strong> Use <strong>Recargar al entrar</strong> o <strong>Auto-refresh</strong> según la frecuencia de actualización. Corrija el encuadre con <strong>Zoom</strong>, <strong>Pan X</strong> y <strong>Pan Y</strong> y compruebe que se pueda leer en la pantalla.</p>
+<figure><img src="manual/imagenes/07_Biblioteca_Escenas/OBS_023_Escena_Web_URL_Dimensiones_Actualizacion.png" alt="Editor de una escena web con URL, dimensiones y actualización." loading="lazy"><figcaption>Editor de una escena web con URL, dimensiones y actualización.</figcaption></figure>
+<h3 id="seccion-165">2. Crear y operar canales en Producción</h3>
+<p class="note"><strong>Antes de crear un canal adicional. </strong>En esta instalación, cada canal usa su propia IP multicast. Si va a emitir dos canales, confirme que Redes le haya asignado dos IP multicast distintas. Si ya tiene una, solicite la segunda y su puerto, y agréguela como destino del nuevo canal en Manager.</p>
+<p class="step"><strong>1.</strong> En <strong>Inicio</strong> pulse <strong>Nuevo Canal</strong>, o abra <strong>Producción → Nuevo Canal</strong>. Escriba un nombre descriptivo y estable. Ese nombre identifica la escena contenedora en OBS Studio.</p>
+<p class="step"><strong>2.</strong> En <strong>URL de destino</strong>, escriba <strong>udp://IP:PUERTO</strong> con el grupo multicast y el puerto asignados. Para una salida unicast, use la IP del receptor. Complete TTL y pkt_size según Redes. Si la app ofrece campos separados, ingrese cada valor una vez.</p>
+<p class="step"><strong>3.</strong> Seleccione el <strong>Encoder</strong>, <strong>Bitrate</strong>, la <strong>Resolución</strong> y los <strong>FPS</strong> compatibles con los receptores y con la capacidad del equipo. Como punto de partida para pruebas puede usar <strong>1080p a 30 fps</strong>, si el receptor admite ese perfil.</p>
+<p class="step"><strong>4.</strong> Guarde el canal y selecciónelo en <strong>Producción</strong>. Si el cuadro muestra <strong>Habilitado</strong>, manténgalo desmarcado mientras prepara la lista y haga la primera prueba con <strong>Transmitir</strong>.</p>
+<h3 id="seccion-171">Direcciones que se usan en cada equipo</h3>
+<p>• <strong>Manager → Conexión WebSocket. </strong>Use la IP del equipo emisor o 127.0.0.1 si ambas aplicaciones están en el mismo equipo.</p>
+<p>• <strong>Manager → Producción. </strong>Use la IP multicast del canal y el puerto UDP asignado.</p>
+<p>• <strong>Cajilla → TV Player. </strong>Registre udp://IP:PUERTO del canal. Para pruebas en VLC, use udp://@IP:PUERTO para multicast o udp://@:PUERTO para unicast.</p>
+<figure><img src="manual/imagenes/08_Produccion_Canales/OBS_024_Destino_Unicast_Multicast_Editor_Canales.png" alt="Ejemplos de destino unicast y multicast en el editor de canales." loading="lazy"><figcaption>Ejemplos de destino unicast y multicast en el editor de canales.</figcaption></figure>
+<h3 id="seccion-177">Lista de reproducción y salida a la red</h3>
+<p class="step"><strong>1.</strong> En <strong>Producción</strong>, elija el canal y pulse <strong>Agregar</strong> en su lista de reproducción. Marque una o varias escenas de la Biblioteca y confirme. Puede filtrar por nombre, seleccionar todas las visibles o limpiar la selección.</p>
+<p class="step"><strong>2.</strong> Deje la duración en <strong>0</strong> para respetar la duración de cada escena. Un valor mayor se aplica al lote seleccionado. Si una escena ya aparece en el canal, se puede volver a añadir.</p>
+<p class="step"><strong>3.</strong> Ordene la lista. La versión 2.2.3 aplica automáticamente los cambios al canal en OBS. Pulse <strong>Transmitir</strong> para activar la salida UDP y <strong>Play</strong> para iniciar la rotación. Use Pausa para dejar visible un elemento y Reanudar para continuar.</p>
+<p class="step"><strong>4.</strong> Confirme que la escena del canal aparezca en la vista previa de Inicio. Continúe con la sección de recepción en la cajilla IPTV para comprobar la señal y el audio en el televisor.</p>
+<figure><img src="manual/imagenes/08_Produccion_Canales/OBS_025_Seleccion_Escenas_Lista_Canal.png" alt="Selección de escenas para la lista de reproducción del canal." loading="lazy"><figcaption>Selección de escenas para la lista de reproducción del canal.</figcaption></figure>
+<figure><img src="manual/imagenes/08_Produccion_Canales/OBS_026_Controles_Transmitir_Play_Lista_Reproduccion.png" alt="Controles Transmitir, Play y lista de reproducción en Producción." loading="lazy"><figcaption>Controles Transmitir, Play y lista de reproducción en Producción.</figcaption></figure>
+<h3 id="seccion-186">3. Constructor Automático de Escena para cumpleaños</h3>
+<p class="step"><strong>1.</strong> Prepare la imagen del mes y un marcador con fondo transparente en PNG. Para un canal Full HD, use un fondo horizontal de 1920 × 1080 px.</p>
+<p class="step"><strong>2.</strong> En <strong>Calendario de Cumpleaños → Constructor Automático de Escena</strong>, escriba el Nombre de la Escena y el Nombre del Marcador. Seleccione <strong>Imagen de Fondo</strong> e <strong>Imagen del Marcador</strong>. Elija el Día inicial para la prueba, si lo necesita.</p>
+<p class="step"><strong>3.</strong> Pulse <strong>Construir Escena en OBS</strong>. Manager crea la escena con el fondo y el marcador, y la incorpora a la Biblioteca de Escenas.</p>
+<p class="step"><strong>4.</strong> En <strong>Plantilla activa</strong>, seleccione Automática según el mes, o 4, 5 o 6 semanas, según las filas del fondo. Ajuste la posición, separación y escala del marcador en la plantilla elegida.</p>
+<p class="step"><strong>5.</strong> Simule varios días o use <strong>Mover Círculo a HOY</strong> para comprobar el encuadre. Desde <strong>Producción → Agregar</strong> incluya la escena en la lista del canal y compruebe el resultado en el televisor.</p>
+<figure><img src="manual/imagenes/09_Cumpleanos_Contadores/OBS_027_Calendario_Cumpleanos_Contador.png" alt="Controles del calendario y del contador en OBS Automation Manager 2.2.3." loading="lazy"><figcaption>Controles del calendario y del contador en OBS Automation Manager 2.2.3.</figcaption></figure>
+<h3 id="seccion-194">Contadores para eventos</h3>
+<p class="step"><strong>1.</strong> En <strong>Contadores → Nuevo Contador</strong>, indique nombre, fecha y hora. Active la repetición anual si corresponde.</p>
+<p class="step"><strong>2.</strong> Seleccione la escena, asigne las fuentes de texto de días, horas, minutos y segundos, y pulse <strong>Iniciar Sincronización</strong>.</p>
+<h2 id="seccion-197">Recepción y prueba en la cajilla IPTV</h2>
+<p class="note"><strong>Antes de probar en el televisor. </strong>En Producción, confirme que Transmitir esté activo en el canal que va a registrar en la cajilla.</p>
+<p class="step"><strong>1.</strong> Conecte la cajilla a <strong>Ethernet</strong> y a la corriente. Conecte el <strong>HDMI</strong> al televisor, seleccione la entrada correspondiente y verifique la conexión Ethernet en Settings.</p>
+<p class="step"><strong>2.</strong> Abra <strong>TV Config</strong> o <strong>Apps → TV Player</strong>, según el modelo. Cuando solicite la clave de configuración de la cajilla, escriba <strong>la clave proporcionada por el responsable autorizado</strong>.</p>
+<figure><img src="manual/imagenes/10_Cajilla_IPTV/OBS_028_Acceso_Configuracion_TV_Player_Cajilla.png" alt="Imagen #16. Acceso a la configuración y a TV Player en la cajilla." loading="lazy"><figcaption>Imagen #16. Acceso a la configuración y a TV Player en la cajilla.</figcaption></figure>
+<p class="step"><strong>3.</strong> En TV Player, pulse <strong>Add</strong> para agregar el canal o use el ícono del lápiz para editarlo. Escriba el nombre y la URI asignada, con el formato <strong>udp://IP:PUERTO</strong>.</p>
+<figure><p class="withheld">Captura de referencia reservada. Siga los pasos escritos en esta guía.</p><figcaption>Imagen #17. Registro y edición del canal y su URI en TV Player.</figcaption></figure>
+<p class="step"><strong>4.</strong> Pulse <strong>OK</strong>, vuelva a <strong>Live TV</strong> y seleccione el canal. Confirme la imagen, el audio y al menos dos cambios de contenido si el canal está en rotación.</p>
+<p class="note">La clave de la cajilla se usa en TV Config. Para la conexión de Manager se usa la contraseña de WebSocket configurada en OBS Studio.</p>
+<h3 id="seccion-208">Direcciones multicast de los canales</h3>
+<p>Para registrar un canal en TV Player, anteponga udp:// a la dirección de la tabla. Ejemplo para INO 550: udp://IP_ASIGNADA:8000.</p>
+<div class="table"><table><tr><th>Dirección</th><th>Canal o estado</th></tr><tr><td>IP_ASIGNADA:8000</td><td>INO 550</td></tr><tr><td>IP_ASIGNADA:8000</td><td>INI 2 721</td></tr><tr><td>IP_ASIGNADA:8000</td><td>INIT (Topografía)</td></tr><tr><td>IP_ASIGNADA:8000</td><td>INIE (Falta equipo)</td></tr><tr><td>IP_ASIGNADA:8000</td><td>INIO 721</td></tr><tr><td>IP_ASIGNADA:8000</td><td>INI 721</td></tr></table></div>
+<p>Si la cajilla abre el canal sin mostrar imagen, confirme que el canal esté transmitiendo, que su URI coincida con la salida asignada y que Ethernet esté activo. Si el problema ocurre entre edificios, solicite a Redes que compruebe el transporte multicast.</p>
+<h3 id="seccion-212">Continuidad del servicio y solución de problemas</h3>
+<p>Use Diagnóstico en Producción para revisar los valores efectivos de Source Record. Consulte Logs si la emisión presenta cortes o reconexiones. Si necesita que la rotación continúe con Manager cerrado, configure Autopilot v2 en el OBS del emisor y verifique la continuidad desde una pantalla. La versión 2.2.3 admite la recarga del script local en OBS cuando el Lua en ejecución ya es compatible.</p>
+<p class="note"><a href="https://github.com/ioseluiz/obs_manager/tree/v2.2.3">Documentación de OBS Automation Manager v2.2.3</a> · <a href="https://obsproject.com/kb/remote-control-guide">Guía WebSocket de OBS Studio</a></p>
+<h2 id="seccion-215">Ubicación principal y posibles ubicaciones</h2>
+<p>La ubicación principal es el lobby del edificio 721, en Corozal Oeste. El edificio 550 cuenta con dos televisores y dos cajillas instaladas.</p>
+<p>● <strong>Verde. </strong>Ya está instalada la cajilla o las cajillas.</p>
+<p>● <strong>Rojo. </strong>Se tiene contemplado instalar cajillas.</p>
+<p>● <strong>Amarillo. </strong>Hay televisor y conexión Ethernet disponibles. Falta la cajilla.</p>
+<p>• <strong>Corozal Oeste, edificio 721.</strong> 3 cajillas instaladas.</p>
+<p>• <strong>Corozal, edificio 550.</strong> 2 cajillas instaladas.</p>
+<p>• <strong>Corozal, edificio 676-B.</strong> 1 cajilla pendiente.</p>
+<p>• <strong>Pedro Miguel, edificio 9212, Cartografía.</strong> 1 cajilla instalada.</p>
+<p>• <strong>Pedro Miguel, edificio 79, lobby de Geodesia.</strong> 1 cajilla pendiente.</p>
+<p>• <strong>Gamboa, edificio 89.</strong> 1 cajilla pendiente.</p>
+<figure><img src="manual/imagenes/11_Ubicaciones_Mapas/OBS_030_Corozal_Oeste_Edificios_721_550_676B.jpg" alt="Imagen #18. Corozal Oeste. En verde, edificios 721 y 550. En rojo, edificio 676-B." loading="lazy"><figcaption>Imagen #18. Corozal Oeste. En verde, edificios 721 y 550. En rojo, edificio 676-B.</figcaption></figure>
+<p class="note"><a href="https://www.google.com/maps/search/?api=1&amp;query=Autoridad+del+Canal+de+Panam%C3%A1+Corozal+Oeste">Ver el sector de Corozal Oeste en Google Maps</a></p>
+<h3 id="seccion-230">Mapas de las ubicaciones</h3>
+<p><strong>Imagen #19. </strong>Referencia vial del sector de Corozal Oeste.</p>
+<figure><img src="manual/imagenes/11_Ubicaciones_Mapas/OBS_032_Pedro_Miguel_9212_79_Gamboa_89.jpg" alt="Imagen #20. Pedro Miguel, a la izquierda, con el 9212 en verde y el 79 en rojo. Gamboa, a la derecha, con el edificio 89 en rojo." loading="lazy"><figcaption>Imagen #20. Pedro Miguel, a la izquierda, con el 9212 en verde y el 79 en rojo. Gamboa, a la derecha, con el edificio 89 en rojo.</figcaption></figure>
+<p class="note"><a href="https://www.google.com/maps/search/?api=1&amp;query=Pedro+Miguel+Panam%C3%A1">Ver Pedro Miguel en Google Maps</a>   ·   <a href="https://www.google.com/maps/search/?api=1&amp;query=Gamboa+Panam%C3%A1">Ver Gamboa en Google Maps</a></p>
+</article>
+</main>
+</body>
+</html>

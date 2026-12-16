@@ -5,6 +5,9 @@ División de Ingeniería · Canal de Panamá.
 
 ## Abrir en línea
 
+- **[Guía principal de entrega v2.2.3](https://kellyreyespro.github.io/OBS-MANAGER/Guia_OBS_AutomationManager_v2.2.3.html)** y **[edición pública en Word](https://kellyreyespro.github.io/OBS-MANAGER/Guia_OBS_AutomationManager_v2.2.3_publica.docx)**.
+- **[Solución de problemas paso a paso](https://kellyreyespro.github.io/OBS-MANAGER/manual/#/diagnostico)** para OBS Studio, Manager y recepción IPTV.
+
 - **[Manual HTML interactivo](https://kellyreyespro.github.io/OBS-MANAGER/manual/)** para instalar, configurar, operar y diagnosticar el circuito.
 - **[Simulador de OBS Automation Manager](https://kellyreyespro.github.io/OBS-MANAGER/simulador.html)** para practicar con escenas y canales de ejemplo.
 - **[Documentación técnica](https://kellyreyespro.github.io/OBS-MANAGER/documentacion.html)** con arquitectura, flujo de operación y referencias.
@@ -59,7 +62,7 @@ Publique también los archivos generados `guia/Manual_OBS_Completo.pdf` y `desca
 
 - No contiene contraseñas ni la clave de configuración de la cajilla: solicítelas al responsable autorizado.
 - En las capturas se cubrieron nombres, cuentas de usuario, correos, números de solicitud y códigos de equipo.
-- El manual es solo de consulta: no se conecta con OBS Studio, con Manager ni con las cajillas.
+- El manual y la edición pública de la guía son de consulta. La edición pública reserva las claves, los destinos internos y las capturas de formularios con datos internos.
 - El historial, los marcadores y las verificaciones se guardan solo en el navegador de quien usa el manual.
 
 ## Créditos
