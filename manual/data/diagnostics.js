@@ -2,9 +2,8 @@
    ASISTENTE DE DIAGNÓSTICO — árboles de decisión
    Nodo pregunta: { q, op: [{ t, go }] }
    Nodo resultado: { tipo: 'accion' | 'ok' | 'escalar' | 'stop', txt, go? }
-   Basados en la guía v2.2.3 («Continuidad del servicio y solución de
-   problemas») y en la documentación oficial de Manager. Borrador: se
-   validará en la Fase 2.
+   Referencias: guía de entrega v2.2.3, documentación pública de OBS Studio
+   y documentación de OBS Automation Manager.
    ===================================================================== */
 var OBSM = window.OBSM = window.OBSM || {};
 
@@ -12,6 +11,7 @@ OBSM.diagCats = [
   { id: 'recepcion', t: 'Recepción en la cajilla', icon: 'monitor' },
   { id: 'conexion', t: 'Conexión OBS ↔ Manager', icon: 'link' },
   { id: 'contenido', t: 'Contenido y rotación', icon: 'layers' },
+  { id: 'studio', t: 'OBS Studio', icon: 'monitor' },
   { id: 'instalacion', t: 'Instalación', icon: 'download' }
 ];
 
@@ -22,7 +22,7 @@ OBSM.diagTrees = [
     nodos: {
       inicio: { q: '¿El canal tiene Transmitir activo en Producción?', op: [{ t: 'Sí', go: 'uri' }, { t: 'No', go: 'transmitir' }, { t: 'No lo sé', go: 'revisar' }] },
       revisar: { tipo: 'accion', txt: 'En el equipo emisor abra Manager → Producción y seleccione el canal. Si el botón Transmitir no está activo, el canal no sale a la red.', go: 'inicio' },
-      transmitir: { tipo: 'accion', txt: 'Pulse Transmitir y luego Play. Espere unos segundos y vuelva a probar en la cajilla.', go: 'tras-transmitir' },
+      transmitir: { tipo: 'accion', txt: 'En Manager → Producción, pulse Transmitir para activar la salida UDP del canal. Pulse Play si desea iniciar la rotación. Espere unos segundos y vuelva a probar en la cajilla.', go: 'tras-transmitir' },
       'tras-transmitir': { q: '¿Ya se ve la imagen?', op: [{ t: 'Sí', go: 'ok' }, { t: 'No', go: 'uri' }] },
       uri: { q: '¿La URI registrada en TV Player es exactamente la dirección del canal (udp://IP:PUERTO de la tabla)?', op: [{ t: 'Sí, coincide', go: 'ethernet' }, { t: 'No coincide o no estoy seguro', go: 'corregir-uri' }] },
       'corregir-uri': { tipo: 'accion', txt: 'En la cajilla abra TV Config o Apps → TV Player, pulse el lápiz del canal y escriba la URI de la tabla (capítulo 15), sin espacios. Pulse OK y pruebe en Live TV.', go: 'tras-uri' },
@@ -132,15 +132,694 @@ OBSM.diagTrees = [
   }
 ];
 
-/* Casos previstos para la Fase 2 [texto, categoría] */
-OBSM.diagPending = [
-  ['Imagen congelada o pixelada', 'recepcion'],
-  ['La cajilla pide una clave que no se conoce', 'recepcion'],
-  ['El equipo emisor supera su capacidad de codificación', 'contenido'],
-  ['El contador no se actualiza', 'contenido'],
-  ['El marcador del calendario no está en el día de hoy', 'contenido'],
-  ['Source Record no aparece en los filtros', 'instalacion'],
-  ['OBS Studio en otro equipo: paquete de Source Record', 'instalacion'],
-  ['Sesión desconocida en las sesiones conectadas de WebSocket', 'conexion']
-];
+
+/* Casos guiados complementarios de la versión 2.2.3. */
+OBSM.diagTrees.push(...[
+  {
+    "id": "obs-previa-negra",
+    "categoria": "studio",
+    "titulo": "OBS Studio muestra la escena negra en la vista previa",
+    "foto": "obs.video",
+    "sintomas": [
+      "vista previa negra",
+      "programa negro",
+      "fuente invisible"
+    ],
+    "nodos": {
+      "inicio": {
+        "tipo": "accion",
+        "txt": "Paso 1 de 4. En Escenas, seleccione la escena del contenido. En Fuentes, compruebe que el icono de visibilidad esté activo y que una capa opaca no cubra la fuente.",
+        "go": "paso-2"
+      },
+      "paso-2": {
+        "tipo": "accion",
+        "txt": "Paso 2 de 4. Abra Propiedades de la fuente. Si es un archivo, confirme en el equipo que ejecuta OBS que la ruta siga disponible y que el video pueda abrirse.",
+        "go": "paso-3"
+      },
+      "paso-3": {
+        "tipo": "accion",
+        "txt": "Paso 3 de 4. Si la fuente queda fuera del lienzo, abra su menú contextual → Transformar → Ajustar a la pantalla. Si usa Modo Estudio, haga la prueba en una escena de prueba y use Transición para llevarla de Vista previa a Programa.",
+        "go": "paso-4"
+      },
+      "paso-4": {
+        "tipo": "accion",
+        "txt": "Paso 4 de 4. Si aparece en Programa pero la cajilla sigue en negro, vuelva a Manager → Producción y confirme Transmitir en el canal correspondiente.",
+        "go": "verificar"
+      },
+      "verificar": {
+        "q": "¿La prueba confirmó que se resolvió el problema?",
+        "op": [
+          {
+            "t": "Sí",
+            "go": "ok"
+          },
+          {
+            "t": "Todavía no",
+            "go": "escalar"
+          }
+        ]
+      },
+      "ok": {
+        "tipo": "ok",
+        "txt": "La fuente se ve en la vista de OBS. Si corresponde, verifique imagen en el receptor."
+      },
+      "escalar": {
+        "tipo": "escalar",
+        "txt": "Registre el tipo de fuente, si se ve en Vista previa o Programa, y el mensaje de OBS. Si falla solo el televisor, use el diagnóstico de la cajilla."
+      }
+    }
+  },
+  {
+    "id": "ffmpeg-no-sale",
+    "categoria": "studio",
+    "titulo": "La salida manual FFmpeg de OBS Studio no llega al receptor",
+    "foto": "obs.ffmpeg",
+    "sintomas": [
+      "ffmpeg sin señal",
+      "iniciar grabación no envía",
+      "mpeg-ts"
+    ],
+    "nodos": {
+      "inicio": {
+        "tipo": "accion",
+        "txt": "Paso 1 de 4. Identifique la ruta de prueba. Si está operando un canal de Manager 2.2.3, vaya a Producción y utilice Transmitir. Use los pasos siguientes para la salida manual documentada en la guía.",
+        "go": "paso-2"
+      },
+      "paso-2": {
+        "tipo": "accion",
+        "txt": "Paso 2 de 4. En OBS, abra Ajustes → Salida. Seleccione modo Avanzado → Grabación → Salida personalizada (FFmpeg) → Salida a URL. Revise el destino UDP aprobado, contenedor MPEG-TS, video MPEG-2 y audio MP2.",
+        "go": "paso-3"
+      },
+      "paso-3": {
+        "tipo": "accion",
+        "txt": "Paso 3 de 4. Coloque la escena de prueba en Programa y pulse Iniciar grabación. Confirme imagen y audio en un receptor de prueba. Evite emitir al mismo destino simultáneamente desde la salida manual y desde Manager.",
+        "go": "paso-4"
+      },
+      "paso-4": {
+        "tipo": "accion",
+        "txt": "Paso 4 de 4. Detenga la grabación al terminar la prueba. Conserve el perfil de referencia de la instalación.",
+        "go": "verificar"
+      },
+      "verificar": {
+        "q": "¿La prueba confirmó que se resolvió el problema?",
+        "op": [
+          {
+            "t": "Sí",
+            "go": "ok"
+          },
+          {
+            "t": "Todavía no",
+            "go": "escalar"
+          }
+        ]
+      },
+      "ok": {
+        "tipo": "ok",
+        "txt": "La recepción manual muestra imagen y audio."
+      },
+      "escalar": {
+        "tipo": "escalar",
+        "txt": "Si OBS rechaza el inicio, anote el error del registro local. Si OBS arranca y el receptor no recibe, confirme destino y transporte con Redes."
+      }
+    }
+  },
+  {
+    "id": "obs-mezclador-sin-nivel",
+    "categoria": "studio",
+    "titulo": "El medidor de audio de OBS Studio no se mueve",
+    "foto": "obs.audio",
+    "sintomas": [
+      "mezclador sin nivel",
+      "pista 1",
+      "audio monitorización"
+    ],
+    "nodos": {
+      "inicio": {
+        "tipo": "accion",
+        "txt": "Paso 1 de 4. En Fuentes, seleccione la fuente multimedia de la escena activa y reproduzca un archivo de prueba con audio. Para este perfil institucional, el audio viene de la fuente multimedia.",
+        "go": "paso-2"
+      },
+      "paso-2": {
+        "tipo": "accion",
+        "txt": "Paso 2 de 4. En Mezclador, quite el silencio y revise primero que el medidor de la fuente se mueva. En Manager compruebe Mute y volumen si el video fue creado en Biblioteca.",
+        "go": "paso-3"
+      },
+      "paso-3": {
+        "tipo": "accion",
+        "txt": "Paso 3 de 4. Abra Propiedades avanzadas de audio. Seleccione la pista usada por la salida, pista 1 en el perfil de esta guía. Si la fuente está en Solo monitorización (silenciar salida), seleccione una opción que también envíe audio a la salida.",
+        "go": "paso-4"
+      },
+      "paso-4": {
+        "tipo": "accion",
+        "txt": "Paso 4 de 4. Pruebe el sonido en un receptor autorizado. Ajuste el nivel sin dejar que sature en rojo.",
+        "go": "verificar"
+      },
+      "verificar": {
+        "q": "¿La prueba confirmó que se resolvió el problema?",
+        "op": [
+          {
+            "t": "Sí",
+            "go": "ok"
+          },
+          {
+            "t": "Todavía no",
+            "go": "escalar"
+          }
+        ]
+      },
+      "ok": {
+        "tipo": "ok",
+        "txt": "Hay actividad en el medidor y audio en el receptor."
+      },
+      "escalar": {
+        "tipo": "escalar",
+        "txt": "Si el medidor se mueve pero el televisor sigue sin audio, revise la pista elegida por el canal y el volumen del receptor."
+      }
+    }
+  },
+  {
+    "id": "studio-codificadores",
+    "categoria": "studio",
+    "titulo": "OBS Studio muestra «Faltan codificadores» o el encoder no está disponible",
+    "foto": "obs.video",
+    "sintomas": [
+      "faltan codificadores",
+      "encoder no disponible",
+      "failed to start output"
+    ],
+    "nodos": {
+      "inicio": {
+        "tipo": "accion",
+        "txt": "Paso 1 de 3. Anote el mensaje completo y la versión de OBS. Si la instalación está incompleta o la alerta impide abrir OBS, solicite a soporte verificar el paquete oficial instalado.",
+        "go": "paso-2"
+      },
+      "paso-2": {
+        "tipo": "accion",
+        "txt": "Paso 2 de 3. Si OBS abre, revise la lista de codificadores de Ajustes → Salida o del canal en Manager. Use solamente un codificador que aparezca disponible y que se haya validado en este equipo.",
+        "go": "paso-3"
+      },
+      "paso-3": {
+        "tipo": "accion",
+        "txt": "Paso 3 de 3. En un canal de prueba, calibre la capacidad antes de agregar salidas. Si el codificador de hardware sigue ausente, pida a soporte que valide el controlador y la compatibilidad de la GPU.",
+        "go": "verificar"
+      },
+      "verificar": {
+        "q": "¿La prueba confirmó que se resolvió el problema?",
+        "op": [
+          {
+            "t": "Sí",
+            "go": "ok"
+          },
+          {
+            "t": "Todavía no",
+            "go": "escalar"
+          }
+        ]
+      },
+      "ok": {
+        "tipo": "ok",
+        "txt": "OBS abre y una salida de prueba inicia con un codificador compatible."
+      },
+      "escalar": {
+        "tipo": "escalar",
+        "txt": "Comparta con soporte el texto exacto del mensaje, la versión de OBS y el nombre del codificador seleccionado."
+      }
+    }
+  },
+  {
+    "id": "sobrecarga-codificacion",
+    "categoria": "studio",
+    "titulo": "Imagen congelada o pixelada y posible sobrecarga",
+    "foto": "man.produccion",
+    "sintomas": [
+      "pixelada",
+      "imagen congelada",
+      "fotogramas perdidos",
+      "sobrecarga",
+      "estadísticas"
+    ],
+    "nodos": {
+      "inicio": {
+        "tipo": "accion",
+        "txt": "Paso 1 de 4. Compare un receptor que funciona con el que falla. Si la vista previa de OBS también falla, revise la fuente y el equipo emisor antes de cambiar parámetros de red.",
+        "go": "paso-2"
+      },
+      "paso-2": {
+        "tipo": "accion",
+        "txt": "Paso 2 de 4. En OBS abra Ver → Estadísticas y observe los fotogramas perdidos por renderizado o codificación durante una prueba controlada. Anote hora, canal y número de salidas activas.",
+        "go": "paso-3"
+      },
+      "paso-3": {
+        "tipo": "accion",
+        "txt": "Paso 3 de 4. En Manager, abra Ajustes → Calibración de capacidad. Si hay sobrecarga sostenida, acuerde con el responsable una prueba de menor resolución, FPS o bitrate según la capacidad medida y la compatibilidad del receptor.",
+        "go": "paso-4"
+      },
+      "paso-4": {
+        "tipo": "accion",
+        "txt": "Paso 4 de 4. Si el emisor está estable y solo falla una ubicación, coordine con Redes la revisión del enlace, del destino y del transporte multicast.",
+        "go": "verificar"
+      },
+      "verificar": {
+        "q": "¿La prueba confirmó que se resolvió el problema?",
+        "op": [
+          {
+            "t": "Sí",
+            "go": "ok"
+          },
+          {
+            "t": "Todavía no",
+            "go": "escalar"
+          }
+        ]
+      },
+      "ok": {
+        "tipo": "ok",
+        "txt": "La señal se mantiene estable durante al menos dos cambios de escena."
+      },
+      "escalar": {
+        "tipo": "escalar",
+        "txt": "Adjunte los contadores de Estadísticas, la hora y el receptor afectado al diagnóstico de soporte o Redes."
+      }
+    }
+  },
+  {
+    "id": "websocket-10061",
+    "categoria": "conexion",
+    "titulo": "Manager indica WinError 10061 o conexión rechazada",
+    "foto": "man.ajustes_ws",
+    "sintomas": [
+      "winerror 10061",
+      "connection refused",
+      "conexión rechazada",
+      "se agota el tiempo"
+    ],
+    "nodos": {
+      "inicio": {
+        "tipo": "accion",
+        "txt": "Paso 1 de 4. Abra OBS Studio en el equipo emisor. En Herramientas → Ajustes del servidor WebSocket, confirme que el servidor y la autenticación estén habilitados.",
+        "go": "paso-2"
+      },
+      "paso-2": {
+        "tipo": "accion",
+        "txt": "Paso 2 de 4. Anote el puerto TCP configurado, 4455 de forma predeterminada. En Manager → Ajustes escriba 127.0.0.1 si ambos programas están en el mismo equipo, o el host autorizado del equipo emisor si están separados.",
+        "go": "paso-3"
+      },
+      "paso-3": {
+        "tipo": "accion",
+        "txt": "Paso 3 de 4. Escriba el puerto y la contraseña del servidor. Pulse Probar conexión. Si responde, use Guardar y Conectar y revise que Inicio indique OK.",
+        "go": "paso-4"
+      },
+      "paso-4": {
+        "tipo": "accion",
+        "txt": "Paso 4 de 4. Si aparece un error de autenticación, revise la contraseña por el canal autorizado. Si reaparece 10061, revise que OBS esté escuchando en el puerto configurado. Si la conexión es remota, solicite a Redes la verificación de ese acceso TCP.",
+        "go": "verificar"
+      },
+      "verificar": {
+        "q": "¿La prueba confirmó que se resolvió el problema?",
+        "op": [
+          {
+            "t": "Sí",
+            "go": "ok"
+          },
+          {
+            "t": "Todavía no",
+            "go": "escalar"
+          }
+        ]
+      },
+      "ok": {
+        "tipo": "ok",
+        "txt": "Manager muestra estado OK y se abre su vista previa del canal."
+      },
+      "escalar": {
+        "tipo": "escalar",
+        "txt": "Anote si falló con rechazo, tiempo agotado o autenticación. Comparta el diagnóstico sin la contraseña ni datos de sesión."
+      }
+    }
+  },
+  {
+    "id": "source-record-ausente",
+    "categoria": "instalacion",
+    "titulo": "Source Record no aparece o Manager indica que falta el complemento",
+    "foto": "inst.source_record",
+    "sintomas": [
+      "falta source record",
+      "plugin no aparece",
+      "udp_out no disponible"
+    ],
+    "nodos": {
+      "inicio": {
+        "tipo": "accion",
+        "txt": "Paso 1 de 4. En OBS Studio, abra Filtros desde una escena y pulse Añadir. Compruebe si aparece Source Record.",
+        "go": "paso-2"
+      },
+      "paso-2": {
+        "tipo": "accion",
+        "txt": "Paso 2 de 4. Si OBS está instalado en el mismo equipo, revise que el instalador v2.2.3 tuviera marcada la tarea de Source Record. En OBS portable, revise Ajustes → Plugin Source Record → Instalar en este OBS desde Manager.",
+        "go": "paso-3"
+      },
+      "paso-3": {
+        "tipo": "accion",
+        "txt": "Paso 3 de 4. Si OBS corre en otro equipo, desde Manager → Ajustes → Plugin Source Record use Exportar paquete. El responsable del emisor instala el complemento según las instrucciones incluidas.",
+        "go": "paso-4"
+      },
+      "paso-4": {
+        "tipo": "accion",
+        "txt": "Paso 4 de 4. Cierre y vuelva a abrir OBS en el mantenimiento autorizado. Confirme que el filtro aparece y vuelva a probar la conexión desde Manager.",
+        "go": "verificar"
+      },
+      "verificar": {
+        "q": "¿La prueba confirmó que se resolvió el problema?",
+        "op": [
+          {
+            "t": "Sí",
+            "go": "ok"
+          },
+          {
+            "t": "Todavía no",
+            "go": "escalar"
+          }
+        ]
+      },
+      "ok": {
+        "tipo": "ok",
+        "txt": "El filtro está disponible en OBS y el canal de prueba puede habilitar su salida."
+      },
+      "escalar": {
+        "tipo": "escalar",
+        "txt": "Entregue a soporte la versión de OBS, el tipo de instalación y el mensaje de carga del complemento."
+      }
+    }
+  },
+  {
+    "id": "contador-sincronizacion",
+    "categoria": "contenido",
+    "titulo": "El contador se queda fijo o muestra unidades incorrectas",
+    "foto": "man.calendario",
+    "sintomas": [
+      "contador fijo",
+      "no actualiza contador",
+      "fuente de texto"
+    ],
+    "nodos": {
+      "inicio": {
+        "tipo": "accion",
+        "txt": "Paso 1 de 3. En Manager → Contadores, abra el contador. Confirme fecha, hora y repetición anual si corresponde.",
+        "go": "paso-2"
+      },
+      "paso-2": {
+        "tipo": "accion",
+        "txt": "Paso 2 de 3. Verifique en OBS que la escena y las fuentes de texto de días, horas, minutos y segundos existan. En Manager reasigne las fuentes si fueron renombradas.",
+        "go": "paso-3"
+      },
+      "paso-3": {
+        "tipo": "accion",
+        "txt": "Paso 3 de 3. Pulse Iniciar Sincronización y revise el cambio de segundos en OBS. Si avanza allí pero no se ve en pantalla, agregue la escena a la lista activa del canal y compruebe su emisión.",
+        "go": "verificar"
+      },
+      "verificar": {
+        "q": "¿La prueba confirmó que se resolvió el problema?",
+        "op": [
+          {
+            "t": "Sí",
+            "go": "ok"
+          },
+          {
+            "t": "Todavía no",
+            "go": "escalar"
+          }
+        ]
+      },
+      "ok": {
+        "tipo": "ok",
+        "txt": "Se actualizan las unidades correctas en OBS y en el canal de prueba."
+      },
+      "escalar": {
+        "tipo": "escalar",
+        "txt": "Revise Logs de Manager y registre el nombre de la escena y de la fuente que no se actualiza."
+      }
+    }
+  },
+  {
+    "id": "calendario-dia",
+    "categoria": "contenido",
+    "titulo": "El marcador de cumpleaños apunta al día equivocado",
+    "foto": "man.calendario",
+    "sintomas": [
+      "marcador incorrecto",
+      "círculo en otro día",
+      "calendario mal alineado"
+    ],
+    "nodos": {
+      "inicio": {
+        "tipo": "accion",
+        "txt": "Paso 1 de 4. Compruebe la fecha del equipo emisor y que la imagen de fondo sea la del mes vigente.",
+        "go": "paso-2"
+      },
+      "paso-2": {
+        "tipo": "accion",
+        "txt": "Paso 2 de 4. Abra Calendario de Cumpleaños → Plantilla activa. Seleccione Auto según el mes o las filas de 4, 5 o 6 semanas que realmente tiene la imagen.",
+        "go": "paso-3"
+      },
+      "paso-3": {
+        "tipo": "accion",
+        "txt": "Paso 3 de 4. Ajuste posición, espaciado y escala del marcador de la plantilla activa. Use Mover Círculo a HOY. Si el emisor está en prueba, simule días de distintas filas y guarde la calibración.",
+        "go": "paso-4"
+      },
+      "paso-4": {
+        "tipo": "accion",
+        "txt": "Paso 4 de 4. Confirme en la escena del canal que se muestra el fondo y el marcador actualizados.",
+        "go": "verificar"
+      },
+      "verificar": {
+        "q": "¿La prueba confirmó que se resolvió el problema?",
+        "op": [
+          {
+            "t": "Sí",
+            "go": "ok"
+          },
+          {
+            "t": "Todavía no",
+            "go": "escalar"
+          }
+        ]
+      },
+      "ok": {
+        "tipo": "ok",
+        "txt": "El círculo coincide con el día en la escena y en el televisor."
+      },
+      "escalar": {
+        "tipo": "escalar",
+        "txt": "Registre el mes, la plantilla activa y el desplazamiento observado antes de solicitar apoyo."
+      }
+    }
+  },
+  {
+    "id": "autopilot-continua",
+    "categoria": "contenido",
+    "titulo": "La rotación no continúa después de cerrar Manager",
+    "foto": "man.produccion",
+    "sintomas": [
+      "autopilot no toma control",
+      "cerrar manager",
+      "lua no funciona"
+    ],
+    "nodos": {
+      "inicio": {
+        "tipo": "accion",
+        "txt": "Paso 1 de 4. Con Manager abierto, verifique que el canal esté transmitiendo y que Play haya iniciado la rotación. Revise el estado de Autopilot v2 en Ajustes.",
+        "go": "paso-2"
+      },
+      "paso-2": {
+        "tipo": "accion",
+        "txt": "Paso 2 de 4. En el OBS emisor abra Herramientas → Scripts. Confirme que esté registrado autopilot_v2.lua de la versión correspondiente. Para un servidor remoto, use el paquete exportado desde Manager.",
+        "go": "paso-3"
+      },
+      "paso-3": {
+        "tipo": "accion",
+        "txt": "Paso 3 de 4. En un canal de prueba, confirme que Manager indica Autopilot listo. Cierre Manager después de comprobar el flujo, deje OBS abierto y observe si continúa la lista durante un intervalo que cubra dos cambios.",
+        "go": "paso-4"
+      },
+      "paso-4": {
+        "tipo": "accion",
+        "txt": "Paso 4 de 4. Reabra Manager y compruebe que se reconecta y reconoce el estado del canal.",
+        "go": "verificar"
+      },
+      "verificar": {
+        "q": "¿La prueba confirmó que se resolvió el problema?",
+        "op": [
+          {
+            "t": "Sí",
+            "go": "ok"
+          },
+          {
+            "t": "Todavía no",
+            "go": "escalar"
+          }
+        ]
+      },
+      "ok": {
+        "tipo": "ok",
+        "txt": "OBS mantiene la emisión y la rotación del canal de prueba al cerrar Manager."
+      },
+      "escalar": {
+        "tipo": "escalar",
+        "txt": "Si se detiene, revise el registro del script Lua y los Logs de Manager con la hora del cierre, versión del script y nombre del canal."
+      }
+    }
+  },
+  {
+    "id": "canales-cruzados",
+    "categoria": "recepcion",
+    "titulo": "Dos televisores muestran el mismo canal o aparece contenido cruzado",
+    "foto": "man.canal_destino",
+    "sintomas": [
+      "canales iguales",
+      "mismo multicast",
+      "canal cruzado"
+    ],
+    "nodos": {
+      "inicio": {
+        "tipo": "accion",
+        "txt": "Paso 1 de 4. En Producción, abra cada canal por separado. Compare la lista de escenas con lo que se esperaba ver.",
+        "go": "paso-2"
+      },
+      "paso-2": {
+        "tipo": "accion",
+        "txt": "Paso 2 de 4. Confirme con Redes que los canales distintos tengan destinos multicast distintos en esta instalación. Revise grupo, puerto y parámetros asignados. Si TTL o pkt_size tienen campo propio, ingrese cada valor una vez.",
+        "go": "paso-3"
+      },
+      "paso-3": {
+        "tipo": "accion",
+        "txt": "Paso 3 de 4. En cada cajilla, compare la URI registrada en TV Player con el canal que le corresponde. Corrija nombre y URI en el receptor autorizado.",
+        "go": "paso-4"
+      },
+      "paso-4": {
+        "tipo": "accion",
+        "txt": "Paso 4 de 4. Pruebe cada canal por separado y después ambos a la vez. Confirme el contenido distinto en los dos televisores.",
+        "go": "verificar"
+      },
+      "verificar": {
+        "q": "¿La prueba confirmó que se resolvió el problema?",
+        "op": [
+          {
+            "t": "Sí",
+            "go": "ok"
+          },
+          {
+            "t": "Todavía no",
+            "go": "escalar"
+          }
+        ]
+      },
+      "ok": {
+        "tipo": "ok",
+        "txt": "Cada receptor muestra la lista que le corresponde."
+      },
+      "escalar": {
+        "tipo": "escalar",
+        "txt": "Si los destinos y las listas son distintos pero el contenido se cruza, recopile el resultado de Diagnóstico en Producción e informe a Redes."
+      }
+    }
+  },
+  {
+    "id": "cajilla-acceso-config",
+    "categoria": "recepcion",
+    "titulo": "TV Config pide la clave de configuración",
+    "foto": "caj.config",
+    "sintomas": [
+      "clave cajilla",
+      "pin tv player",
+      "no puedo editar uri"
+    ],
+    "nodos": {
+      "inicio": {
+        "tipo": "accion",
+        "txt": "Paso 1 de 3. Identifique el modelo de cajilla y entre por TV Config o Apps → TV Player, según corresponda.",
+        "go": "paso-2"
+      },
+      "paso-2": {
+        "tipo": "accion",
+        "txt": "Paso 2 de 3. Solicite la clave de configuración al responsable autorizado de la cajilla. Utilice el acceso de TV Config para editar el receptor y la contraseña del servidor OBS para conectar Manager por WebSocket.",
+        "go": "paso-3"
+      },
+      "paso-3": {
+        "tipo": "accion",
+        "txt": "Paso 3 de 3. Después de ingresar por la vía autorizada, edite o agregue el canal con el nombre y la URI asignados. Guarde, abra Live TV y pruebe el canal.",
+        "go": "verificar"
+      },
+      "verificar": {
+        "q": "¿La prueba confirmó que se resolvió el problema?",
+        "op": [
+          {
+            "t": "Sí",
+            "go": "ok"
+          },
+          {
+            "t": "Todavía no",
+            "go": "escalar"
+          }
+        ]
+      },
+      "ok": {
+        "tipo": "ok",
+        "txt": "El canal quedó guardado y se reproduce en el televisor."
+      },
+      "escalar": {
+        "tipo": "escalar",
+        "txt": "Si no tiene la autorización o la clave vigente, solicite la configuración a Telecomunicaciones."
+      }
+    }
+  },
+  {
+    "id": "websocket-sesion-desconocida",
+    "categoria": "conexion",
+    "titulo": "OBS Studio muestra una sesión WebSocket desconocida",
+    "foto": "obs.ws_ajustes",
+    "sintomas": [
+      "sesión desconocida",
+      "cliente websocket ajeno",
+      "conexión no reconocida"
+    ],
+    "nodos": {
+      "inicio": {
+        "tipo": "accion",
+        "txt": "Paso 1 de 3. Abra Herramientas → Ajustes del servidor WebSocket y revise la lista de sesiones conectadas. Compare las entradas con el equipo de Manager y otros clientes autorizados.",
+        "go": "paso-2"
+      },
+      "paso-2": {
+        "tipo": "accion",
+        "txt": "Paso 2 de 3. Anote la hora y el identificador de la sesión, sin copiar credenciales ni publicarlas. Confirme con el responsable si se trata de una conexión esperada.",
+        "go": "paso-3"
+      },
+      "paso-3": {
+        "tipo": "accion",
+        "txt": "Paso 3 de 3. Si sigue sin reconocerse, comuníquelo al administrador para que decida la contención y, si corresponde, actualice las credenciales y vuelva a vincular los clientes autorizados.",
+        "go": "verificar"
+      },
+      "verificar": {
+        "q": "¿La prueba confirmó que se resolvió el problema?",
+        "op": [
+          {
+            "t": "Sí",
+            "go": "ok"
+          },
+          {
+            "t": "Todavía no",
+            "go": "escalar"
+          }
+        ]
+      },
+      "ok": {
+        "tipo": "ok",
+        "txt": "El responsable confirmó que solo hay clientes autorizados."
+      },
+      "escalar": {
+        "tipo": "escalar",
+        "txt": "Reporte la sesión por el canal institucional con hora y servidor. La gestión de acceso corresponde al responsable autorizado."
+      }
+    }
+  }
+]);
+OBSM.diagPending = [];
 
